@@ -10,6 +10,9 @@
 ## À finaliser avant publication
 - Les biographies exactes, le texte complet « Notre histoire » et les portraits n'étaient pas présents dans les fichiers transmis. Des emplacements explicites figurent dans `components/studio-content.tsx`. Remplacer ces emplacements par les textes validés, sans inventer les parcours.
 - Les trois liens vidéo précis et leurs miniatures n'ont pas été transmis. Dans `components/work-gallery.tsx`, renseigner les vrais IDs YouTube dans `works` pour activer le lecteur intégré. Les boutons mènent actuellement aux portfolios généraux.
+
+- ceci est le test n°2
+  
 - Vérifier les droits de diffusion et les crédits des œuvres journalistiques et télévisées.
 - La page Contact réutilise exactement `CallbackForm` et l'envoi Web3Forms existants ; tester un envoi réel avant publication.
 - Vérifier l'animation de morphing sur les écrans réels. Le menu ajouté avant la section peut changer son point de départ visuel.
