@@ -1,19 +1,86 @@
 'use client'
+
 import { useState } from 'react'
-// Renseigner les IDs YouTube UNIQUEMENT après validation des liens et des droits.
+
 const works = [
-  {title:'Crise requin à La Réunion', author:'Documentaire · Arnaud', id:'', url:'https://www.youtube.com/@arnaudcdk'},
-  {title:'Reportage pour TF1', author:'Reportage · Thomas', id:'', url:'https://ginkio.com/thomas-chollet-lunot'},
-  {title:'Les volcans de La Réunion', author:'Documentaire · Arnaud', id:'', url:'https://www.youtube.com/@arnaudcdk'},
-]
+  {
+    id: 'Cyu4pRomVgU',
+    title: "L'érosion du littoral atlantique",
+    label: 'TF1 · Reportage',
+    description: 'Un reportage diffusé aux JT de 13h et de 20h de TF1, suivis par des millions de téléspectateurs.',
+    portfolio: 'https://ginkio.com/thomas-chollet-lunot',
+  },
+  {
+    id: 'sYF0Ss9ADZ8',
+    title: 'La crise requin à La Réunion',
+    label: 'Documentaire · Enquête',
+    description: 'Une enquête de terrain qui dépasse les 700 000 vues sur YouTube.',
+    portfolio: 'https://linktr.ee/Arnaud.cdk',
+  },
+  {
+    id: 'bcfF03_Bc6Y',
+    title: 'Marc Márquez, décryptage MotoGP',
+    label: 'CANAL+ · Sport',
+    description: 'Dans les coulisses du MotoGP, un décryptage réalisé pour CANAL+.',
+    portfolio: 'https://ginkio.com/thomas-chollet-lunot',
+  },
+  {
+    id: '-GYNymaEjcE',
+    title: 'Festival international de journalisme',
+    label: 'Événementiel · Showreel',
+    description: "L'énergie d'un festival, capturée dans un film événementiel.",
+    portfolio: 'https://linktr.ee/Arnaud.cdk',
+  },
+] as const
+
 export function WorkGallery() {
- const [active,setActive]=useState<number|null>(null)
- return <section id="realisations" className="mx-auto max-w-7xl px-6 py-24 md:py-32">
-  <div className="mb-10"><p className="mb-4 text-sm uppercase tracking-[.25em] text-primary">Sélection</p><h2 className="text-4xl font-semibold tracking-tight md:text-6xl">Notre regard en images.</h2><p className="mt-5 max-w-2xl text-muted-foreground">Avant Fleir, nous racontions déjà des histoires. Une sélection de travaux journalistiques et documentaires, distincts des productions Fleir.</p></div>
-  <div className="grid gap-6 md:grid-cols-2">{works.map((w,i)=><article key={w.title} className={`overflow-hidden rounded-2xl bg-white shadow-sm ${i===0?'md:col-span-2':''}`}>
-   <div className={`relative flex items-center justify-center bg-[#17191b] ${i===0?'aspect-video max-h-[520px]':'aspect-video'}`}>
-    {active===i && w.id ? <iframe className="absolute inset-0 h-full w-full" src={`https://www.youtube-nocookie.com/embed/${w.id}?autoplay=1`} title={w.title} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen/> : <div className="px-6 text-center text-white"><span className="mb-4 block text-3xl text-primary">▶</span><span className="text-xl font-medium">{w.title}</span><p className="mt-2 text-sm text-white/55">Vidéo à intégrer après validation du lien</p></div>}
-   </div><div className="flex flex-wrap items-center justify-between gap-4 p-6"><div><h3 className="font-semibold">{w.title}</h3><p className="text-sm text-muted-foreground">{w.author}</p></div>{w.id?<button type="button" onClick={()=>setActive(i)} className="rounded-full bg-primary px-5 py-2 text-sm font-semibold text-white">Voir la vidéo ↗</button>:<a href={w.url} target="_blank" rel="noopener noreferrer" className="rounded-full border border-foreground/20 px-5 py-2 text-sm hover:border-primary">Voir le portfolio ↗</a>}</div>
-  </article>)}</div>
- </section>
+  const [playing, setPlaying] = useState<string[]>([])
+  return (
+    <section id="realisations" aria-labelledby="realisations-title" className="pointer-events-auto relative mx-auto w-full max-w-7xl px-5 py-20 md:px-10 md:py-28">
+      <div className="mx-auto mb-10 max-w-3xl rounded-2xl bg-background/90 px-6 py-8 text-center shadow-sm backdrop-blur-sm md:mb-14">
+        <h2 id="realisations-title" className="text-4xl font-semibold tracking-tight text-foreground md:text-6xl">Notre regard en images.</h2>
+        <p className="mt-5 text-lg font-medium text-muted-foreground">Avant Fleir, nous racontions déjà des histoires.</p>
+      </div>
+      <div className="grid gap-6 md:grid-cols-2 md:gap-8">
+        {works.map((work) => {
+          const isPlaying = playing.includes(work.id)
+          return (
+            <article key={work.id} className="min-w-0 overflow-hidden rounded-2xl border border-white/20 bg-white shadow-[0_20px_60px_-25px_rgba(0,0,0,.45)]">
+              <div className="relative aspect-video overflow-hidden bg-[#161719]">
+                {isPlaying ? (
+                  <iframe
+                    className="absolute inset-0 h-full w-full"
+                    src={`https://www.youtube-nocookie.com/embed/${work.id}?autoplay=1&rel=0`}
+                    title={`Lire : ${work.title}`}
+                    allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    allowFullScreen
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setPlaying((current) => [...current, work.id])}
+                    aria-label={`Lire la vidéo : ${work.title}`}
+                    className="group absolute inset-0 flex h-full w-full items-center justify-center overflow-hidden focus-visible:outline-4 focus-visible:outline-primary"
+                  >
+                    {/* YouTube thumbnail: use the video's own visual rather than a fabricated still. */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`https://i.ytimg.com/vi/${work.id}/hqdefault.jpg`} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                    <span className="absolute inset-0 bg-black/20 transition-colors group-hover:bg-black/35" />
+                    <span aria-hidden="true" className="relative flex size-16 items-center justify-center rounded-full bg-primary text-2xl text-white shadow-xl transition-transform group-hover:scale-110 md:size-20">▶</span>
+                  </button>
+                )}
+              </div>
+              <div className="flex min-h-56 flex-col p-6 md:p-8">
+                <p className="text-xs font-semibold uppercase tracking-[.18em] text-primary">{work.label}</p>
+                <h3 className="mt-3 text-2xl font-semibold tracking-tight">{work.title}</h3>
+                <p className="mt-3 flex-1 text-sm leading-6 text-muted-foreground md:text-base">{work.description}</p>
+                <a href={work.portfolio} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex w-fit items-center gap-2 rounded-full border border-foreground/20 px-5 py-3 text-sm font-semibold transition-colors hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-primary">Voir d'autres réalisations <span aria-hidden="true">↗</span></a>
+              </div>
+            </article>
+          )
+        })}
+      </div>
+    </section>
+  )
 }
