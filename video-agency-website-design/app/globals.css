@@ -135,3 +135,8 @@
 @media (prefers-reduced-motion: reduce) {
   .fleir-scroll-arrow { animation: none; }
 }
+
+/* Add these rules to the END of app/globals.css. Do not replace the whole stylesheet. */
+.fleir-scroll-cue svg { animation: fleir-scroll-float 2.4s ease-in-out infinite; }
+@keyframes fleir-scroll-float { 0%,100% { transform: translateY(-4px); opacity: .6; } 50% { transform: translateY(4px); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .fleir-scroll-cue svg { animation: none; } }
