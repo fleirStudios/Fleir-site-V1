@@ -4,7 +4,8 @@ import { useState } from 'react'
 
 const works = [
   {
-    id: 'Cyu4pRomVgU',
+    id: '1bJU_FM8NgqESphShYzVAN2EnXBsq7Tij',
+    provider: 'drive',
     title: "L'érosion du littoral atlantique",
     label: 'TF1 · Reportage',
     description: 'Un reportage diffusé aux JT de 13h et de 20h de TF1, suivis par des millions de téléspectateurs.',
@@ -12,6 +13,7 @@ const works = [
   },
   {
     id: 'sYF0Ss9ADZ8',
+    provider: 'youtube',
     title: 'La crise requin à La Réunion',
     label: 'Documentaire · Enquête',
     description: 'Une enquête de terrain qui dépasse les 700 000 vues sur YouTube.',
@@ -19,6 +21,7 @@ const works = [
   },
   {
     id: 'bcfF03_Bc6Y',
+    provider: 'youtube',
     title: 'Marc Márquez, décryptage MotoGP',
     label: 'CANAL+ · Sport',
     description: 'Dans les coulisses du MotoGP, un décryptage réalisé pour CANAL+.',
@@ -26,6 +29,7 @@ const works = [
   },
   {
     id: '-GYNymaEjcE',
+    provider: 'youtube',
     title: 'Festival international de journalisme',
     label: 'Événementiel · Showreel',
     description: "L'énergie d'un festival, capturée dans un film événementiel.",
@@ -38,7 +42,7 @@ export function WorkGallery() {
   return (
     <section id="realisations" aria-labelledby="realisations-title" className="pointer-events-auto relative mx-auto w-full max-w-7xl px-5 py-20 md:px-10 md:py-28">
       <div className="mx-auto mb-10 max-w-3xl rounded-2xl bg-background/90 px-6 py-8 text-center shadow-sm backdrop-blur-sm md:mb-14">
-        <h2 id="realisations-title" className="text-4xl font-semibold tracking-tight text-foreground md:text-6xl">Notre regard en images.</h2>
+        <h2 id="realisations-title" className="text-4xl font-semibold tracking-tight text-foreground md:text-6xl">Notre regard en images</h2>
         <p className="mt-5 text-lg font-medium text-muted-foreground">Avant Fleir, nous racontions déjà des histoires.</p>
       </div>
       <div className="grid gap-6 md:grid-cols-2 md:gap-8">
@@ -50,7 +54,9 @@ export function WorkGallery() {
                 {isPlaying ? (
                   <iframe
                     className="absolute inset-0 h-full w-full"
-                    src={`https://www.youtube-nocookie.com/embed/${work.id}?autoplay=1&rel=0`}
+                    src={work.provider === 'drive'
+                      ? `https://drive.google.com/file/d/${work.id}/preview`
+                      : `https://www.youtube-nocookie.com/embed/${work.id}?autoplay=1&rel=0`}
                     title={`Lire : ${work.title}`}
                     allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share"
                     referrerPolicy="strict-origin-when-cross-origin"
@@ -65,7 +71,11 @@ export function WorkGallery() {
                   >
                     {/* YouTube thumbnail: use the video's own visual rather than a fabricated still. */}
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`https://i.ytimg.com/vi/${work.id}/hqdefault.jpg`} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                    {work.provider === 'youtube' ? (
+                      <img src={`https://i.ytimg.com/vi/${work.id}/hqdefault.jpg`} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                    ) : (
+                      <span className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#19262a] to-[#34434a] px-8 text-center text-xl font-medium text-white/70">TF1 · Littoral atlantique</span>
+                    )}
                     <span className="absolute inset-0 bg-black/20 transition-colors group-hover:bg-black/35" />
                     <span aria-hidden="true" className="relative flex size-16 items-center justify-center rounded-full bg-primary text-2xl text-white shadow-xl transition-transform group-hover:scale-110 md:size-20">▶</span>
                   </button>

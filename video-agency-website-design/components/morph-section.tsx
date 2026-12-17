@@ -82,6 +82,7 @@ export function MorphSection({ children }: { children?: ReactNode }) {
   const [laptopCopy, setLaptopCopy] = useState(0)
   const sectionRef = useRef<HTMLElement>(null)
   const heroRef = useRef<HTMLDivElement>(null)
+  const scrollCueRef = useRef<HTMLButtonElement>(null)
   const citiesRef = useRef<HTMLParagraphElement>(null)
   const kickerRef = useRef<HTMLParagraphElement>(null)
   const deviceRef = useRef<HTMLDivElement>(null)
@@ -112,6 +113,11 @@ export function MorphSection({ children }: { children?: ReactNode }) {
 
       const heroOpacity = String(1 - clamp(intro * 1.6))
       hero.style.opacity = heroOpacity
+      if (scrollCueRef.current) {
+        scrollCueRef.current.style.opacity = heroOpacity
+        scrollCueRef.current.style.visibility = Number(heroOpacity) > 0.02 ? 'visible' : 'hidden'
+        scrollCueRef.current.style.pointerEvents = Number(heroOpacity) > 0.02 ? 'auto' : 'none'
+      }
       hero.style.transform = reduceMotion ? '' : `scale(${1 - easedIntro * 0.4})`
       cities.style.opacity = heroOpacity
       kicker.style.opacity = heroOpacity
@@ -233,6 +239,19 @@ export function MorphSection({ children }: { children?: ReactNode }) {
         >
           <Hero />
         </div>
+
+        {/* Scroll cue anchored to the viewport-sized sticky panel, not to the hero text. */}
+        <button
+          ref={scrollCueRef}
+          type="button"
+          aria-label="Faire défiler la page"
+          onClick={() => window.scrollBy({ top: window.innerHeight * 0.85, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })}
+          className="fleir-scroll-cue pointer-events-auto absolute bottom-5 left-1/2 z-30 flex size-11 -translate-x-1/2 items-center justify-center rounded-full text-foreground/75 transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-primary md:bottom-8"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 3v17m-7-7 7 7 7-7" />
+          </svg>
+        </button>
 
         <p
           ref={citiesRef}

@@ -17,7 +17,6 @@ export function Hero() {
           className="pointer-events-auto md:absolute md:top-1/2 md:right-[12%] md:-translate-y-1/2 lg:right-[14%]"
         />
       </div>
-      <a href="#presentation" aria-label="Défiler vers la présentation" className="pointer-events-auto absolute bottom-8 left-1/2 -translate-x-1/2 text-foreground/60 transition-colors hover:text-primary fleir-scroll-arrow" style={{fontSize:'24px',lineHeight:1}}><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v17m-7-7 7 7 7-7" /></svg></a>
     </div>
   )
 }
