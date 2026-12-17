@@ -74,7 +74,7 @@ export function WorkGallery() {
                     {work.provider === 'youtube' ? (
                       <img src={`https://i.ytimg.com/vi/${work.id}/hqdefault.jpg`} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                     ) : (
-                      <span className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#19262a] to-[#34434a] px-8 text-center text-xl font-medium text-white/70">TF1 · Littoral atlantique</span>
+                      <img src="/realisations/tf1_littoral_miniature.jpg" alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                     )}
                     <span className="absolute inset-0 bg-black/20 transition-colors group-hover:bg-black/35" />
                     <span aria-hidden="true" className="relative flex size-16 items-center justify-center rounded-full bg-primary text-2xl text-white shadow-xl transition-transform group-hover:scale-110 md:size-20">▶</span>
