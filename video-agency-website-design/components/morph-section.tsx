@@ -246,7 +246,7 @@ export function MorphSection({ children }: { children?: ReactNode }) {
           type="button"
           aria-label="Faire défiler la page"
           onClick={() => window.scrollBy({ top: window.innerHeight * 0.85, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })}
-          className="fleir-scroll-cue pointer-events-auto absolute bottom-5 left-1/2 z-30 flex size-11 -translate-x-1/2 items-center justify-center rounded-full text-foreground/75 transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-primary md:bottom-8"
+          className="fleir-scroll-cue pointer-events-auto absolute bottom-[max(5.5rem,12svh)] left-1/2 z-30 flex size-11 -translate-x-1/2 items-center justify-center rounded-full text-foreground/75 transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-primary md:bottom-[max(6rem,13svh)]"
         >
           <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 3v17m-7-7 7 7 7-7" />
