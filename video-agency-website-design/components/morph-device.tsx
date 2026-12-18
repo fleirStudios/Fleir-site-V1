@@ -79,10 +79,10 @@ function LaptopDeck({ visible }: { visible: boolean }) {
  * ancestor (--expand, --video-opacity, --dim, --headline) so scrolling never
  * re-renders React on every frame.
  */
-export function MorphDevice({ activeIndex, expanding = false }: { activeIndex: number; expanding?: boolean }) {
+export function MorphDevice({ activeIndex, expanding = false, fastExpansion = false }: { activeIndex: number; expanding?: boolean; fastExpansion?: boolean }) {
   const shape = shapes[activeIndex]
   const isExpanding = activeIndex === 2 && expanding
-  const motion = isExpanding ? 'transition-[transform,border-radius,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]' : ease
+  const motion = isExpanding ? (fastExpansion ? 'transition-[transform,border-radius,opacity] duration-[400ms] ease-out' : 'transition-[transform,border-radius,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]') : ease
 
   const screenWidth = `calc(100% - ${shape.bezel} * 2)`
   const screenHeight = `calc(100% - ${shape.bezel} * 2)`
