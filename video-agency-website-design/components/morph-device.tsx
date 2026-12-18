@@ -82,7 +82,7 @@ function LaptopDeck({ visible }: { visible: boolean }) {
 export function MorphDevice({ activeIndex, expanding = false }: { activeIndex: number; expanding?: boolean }) {
   const shape = shapes[activeIndex]
   const isExpanding = activeIndex === 2 && expanding
-  const motion = isExpanding ? 'transition-none' : ease
+  const motion = isExpanding ? 'transition-[transform,border-radius,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]' : ease
 
   const screenWidth = `calc(100% - ${shape.bezel} * 2)`
   const screenHeight = `calc(100% - ${shape.bezel} * 2)`
@@ -102,6 +102,7 @@ export function MorphDevice({ activeIndex, expanding = false }: { activeIndex: n
         />
 
         <div
+          data-fleir-screen="true"
           className={`morph-expand-surface @container absolute left-1/2 top-1/2 overflow-hidden bg-black ${motion}`}
           style={{
             width: screenWidth,
