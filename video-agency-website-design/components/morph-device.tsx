@@ -79,37 +79,35 @@ function LaptopDeck({ visible }: { visible: boolean }) {
  * ancestor (--expand, --video-opacity, --dim, --headline) so scrolling never
  * re-renders React on every frame.
  */
-export function MorphDevice({ activeIndex, expanding = false }: { activeIndex: number; expanding?: boolean }) {
+export function MorphDevice({ activeIndex, expanding = false, fastExpansion = false }: { activeIndex: number; expanding?: boolean; fastExpansion?: boolean }) {
   const shape = shapes[activeIndex]
-  const isExpanding = activeIndex === 2 && expanding
-  const motion = isExpanding ? 'transition-none' : ease
+  const isExpanding = expanding
+  const motion = isExpanding ? (fastExpansion ? 'transition-[transform,border-radius,opacity] duration-[400ms] ease-out' : 'transition-[transform,border-radius,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]') : ease
 
-  const screenWidth = `calc(100% - ${shape.bezel} * 2)`
-  const screenHeight = `calc(100% - ${shape.bezel} * 2)`
-  const screenRadius = activeIndex === 2 ? '0px' : shape.inner
+  const screenWidth = isExpanding ? '100vw' : `calc(100% - ${shape.bezel} * 2)`
+  const screenHeight = isExpanding ? '100svh' : `calc(100% - ${shape.bezel} * 2)`
+  const screenRadius = isExpanding || activeIndex === 2 ? '0px' : shape.inner
 
   return (
     <div className={`relative ${motion}`} style={{ transform: `translateY(${isExpanding ? '0px' : shape.shift})` }}>
       <div className={`relative ${motion}`} style={{ width: shape.width, height: shape.height }}>
         <div
-          className={`morph-expand-surface absolute inset-0 bg-device ${motion}`}
+          className={`absolute inset-0 bg-device transition-opacity ${fastExpansion ? 'duration-150' : 'duration-300'}`}
           style={{
             borderRadius: shape.radius,
-            opacity: 1,
-            transform: isExpanding ? 'scale(calc(1 + var(--expand, 0) * var(--zoom-factor, 1)))' : 'none',
+            opacity: isExpanding ? 0 : 1,
           }}
           aria-hidden="true"
         />
 
         <div
+          data-fleir-screen="true"
           className={`morph-expand-surface @container absolute left-1/2 top-1/2 overflow-hidden bg-black ${motion}`}
           style={{
             width: screenWidth,
             height: screenHeight,
             borderRadius: screenRadius,
-            transform: isExpanding
-              ? 'translate(-50%, -50%) scale(calc(1 + var(--expand, 0) * var(--zoom-factor, 1)))'
-              : 'translate(-50%, -50%)',
+            transform: 'translate(-50%, -50%)',
             opacity: 'var(--video-opacity, 1)',
           }}
         >
@@ -138,24 +136,25 @@ export function MorphDevice({ activeIndex, expanding = false }: { activeIndex: n
         </div>
 
         <span
-          className={`absolute left-1/2 top-[18px] h-[22px] w-[28%] -translate-x-1/2 rounded-full bg-device ${ease} ${
-            activeIndex === 0 ? 'opacity-100' : 'opacity-0'
+          className={`absolute left-1/2 top-[18px] h-[22px] w-[28%] -translate-x-1/2 rounded-full bg-device ${fastExpansion ? 'transition-opacity duration-150' : ease} ${
+            activeIndex === 0 && !isExpanding ? 'opacity-100' : 'opacity-0'
           }`}
           aria-hidden="true"
         />
 
         <span
-          className={`absolute left-1/2 top-[5px] size-1.5 -translate-x-1/2 rounded-full bg-[#3a3a3c] ${ease} ${
-            activeIndex === 1 ? 'opacity-100' : 'opacity-0'
+          className={`absolute left-1/2 top-[5px] size-1.5 -translate-x-1/2 rounded-full bg-[#3a3a3c] ${fastExpansion ? 'transition-opacity duration-150' : ease} ${
+            activeIndex === 1 && !isExpanding ? 'opacity-100' : 'opacity-0'
           }`}
           aria-hidden="true"
         />
 
-        <LaptopDeck visible={activeIndex === 1} />
+        <LaptopDeck visible={activeIndex === 1 && !isExpanding} />
 
+        {/* Stand is anchored to the television frame, so it follows its dimensions. */}
         <span
-          className={`absolute left-1/2 top-full flex -translate-x-1/2 flex-col items-center ${ease} ${
-            activeIndex === 2 && !expanding ? 'translate-y-0 opacity-100 delay-200' : 'translate-y-6 opacity-0'
+          className={`pointer-events-none absolute left-1/2 top-full flex -translate-x-1/2 flex-col items-center transition-opacity ${fastExpansion ? 'duration-150' : 'duration-300'} ${
+            activeIndex === 2 && !isExpanding ? 'opacity-100' : 'opacity-0'
           }`}
           aria-hidden="true"
         >

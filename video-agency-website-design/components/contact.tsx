@@ -1,6 +1,7 @@
 import { FlairWord } from '@/components/flair-word'
 import { LogoMarquee } from '@/components/logo-marquee'
 import { Reveal } from '@/components/reveal'
+import { WorkGallery } from '@/components/work-gallery'
 import { StartProjectButton } from '@/components/start-project-button'
 
 function Instagram({ className }: { className?: string }) {
@@ -40,8 +41,9 @@ export function Contact() {
     <section
       id="contact"
       aria-label="À propos et contact"
-      className="pointer-events-auto relative flex flex-col items-center gap-24 pb-16 text-center md:gap-32"
+      className="fleir-home-content pointer-events-auto relative isolate flex flex-col items-center gap-20 pb-16 text-center md:gap-28"
     >
+      <span id="presentation" className="absolute top-0" aria-hidden="true" />
       <p
         className="about-copy mx-auto max-w-4xl px-6 text-balance font-medium tracking-tight"
         style={{
@@ -54,6 +56,8 @@ export function Contact() {
         reportage à la puissance visuelle des contenus de marque. Un studio indépendant, agile, avec du{' '}
         <FlairWord /> pour les histoires qui marquent.
       </p>
+
+      <WorkGallery />
 
       <Reveal className="flex w-full flex-col items-center gap-8">
         <h2 className="text-xl font-medium tracking-tight text-foreground/80 md:text-2xl">Nos expériences</h2>
@@ -76,7 +80,6 @@ export function Contact() {
         <p className="text-base font-medium tracking-tight text-foreground/70">Paris · Bordeaux</p>
       </Reveal>
 
-      <p className="-mt-12 text-sm font-medium tracking-tight text-foreground/60 md:-mt-20">{'© 2026 Fleir'}</p>
     </section>
   )
 }

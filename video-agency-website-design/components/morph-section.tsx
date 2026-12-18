@@ -1,262 +1,211 @@
 'use client'
 
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Hero } from '@/components/hero'
 import { MorphDevice } from '@/components/morph-device'
 
-const INTRO_VH = 55
-const PHONE_VH = 42
-const LAPTOP_VH = 42
-const TV_VH = 24
-const EXPAND_VH = 72
-const VISION_VH = 240
-const TOTAL_SCROLL_VH = INTRO_VH + PHONE_VH + LAPTOP_VH + TV_VH + EXPAND_VH + VISION_VH
-
-// Laisse la phase de zoom se terminer avant de faire entrer le texte long.
-const ABOUT_OVERLAP_VH = 180
-const CONTENT_START_VH = 100 + TOTAL_SCROLL_VH - ABOUT_OVERLAP_VH
-
-// Vidéo de fond après l'animation de la télé :
-// - elle s'estompe sur TOUTE la phase « vision » (au lieu des 30 % finaux),
-// - puis elle reste à cette opacité plancher jusqu'en bas de la page.
-const VIDEO_FLOOR = 0.85 // La vidéo reste lumineuse ; le voile clair assure la transition
-const VIDEO_FADE_START = 0.24 // garde la vidéo visible plus longtemps avant l'estompage
-
-const clamp = (value: number) => Math.min(1, Math.max(0, value))
-const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
-const smooth = (t: number) => t * t * (3 - 2 * t)
-
-const phoneHalfW = 'min(18svh, 34vw)'
-
-function CopyBlock({
-  title,
-  subtitle,
-  compact = false,
-}: {
-  title: ReactNode
-  subtitle: string
-  compact?: boolean
-}) {
-  return (
-    <>
-      <span
-        className="block font-medium tracking-tight text-foreground"
-        style={{
-          fontSize: compact ? 'clamp(1.35rem, 6vw, 1.85rem)' : 'clamp(1.4rem, 2.5vw, 2.9rem)',
-          lineHeight: 1.08,
-        }}
-      >
-        {title}
-      </span>
-      <span
-        className="mt-2 block font-normal tracking-tight text-muted-foreground md:mt-3"
-        style={{
-          fontSize: compact ? 'clamp(0.95rem, 4vw, 1.15rem)' : 'clamp(1rem, 1.3vw, 1.5rem)',
-          lineHeight: 1.3,
-        }}
-      >
-        {subtitle}
-      </span>
-    </>
-  )
-}
-
-const phoneTitle = (
-  <>
-    Package <span className="text-primary">Social Media</span>
-  </>
-)
-const phoneSubtitle = 'Votre histoire dans le creux de la main'
-
-const laptopTitle = (
-  <>
-    Vulgariser les <span className="text-primary">récits complexes</span>
-  </>
-)
-const laptopSubtitle = 'Convaincre grâce à des journalistes confirmés'
+type Phase = 'idle' | 'phone' | 'laptop' | 'tv' | 'expanding' | 'full'
+const SEQUENCE: { at: number; phase: Phase }[] = [
+  { at: 0, phase: 'phone' },
+  { at: 950, phase: 'laptop' },
+  { at: 2050, phase: 'tv' },
+  { at: 3250, phase: 'expanding' },
+  { at: 4000, phase: 'full' },
+]
 
 export function MorphSection({ children }: { children?: ReactNode }) {
-  const [activeIndex, setActiveIndex] = useState(0)
-  const [expanding, setExpanding] = useState(false)
-  const [phoneCopy, setPhoneCopy] = useState(0)
-  const [laptopCopy, setLaptopCopy] = useState(0)
-  const sectionRef = useRef<HTMLElement>(null)
   const heroRef = useRef<HTMLDivElement>(null)
-  const citiesRef = useRef<HTMLParagraphElement>(null)
-  const kickerRef = useRef<HTMLParagraphElement>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
   const deviceRef = useRef<HTMLDivElement>(null)
+  const contentRef = useRef<HTMLDivElement>(null)
+  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([])
+  const phaseRef = useRef<Phase>('idle')
+  const startedRef = useRef(false)
+  const lastSnapRef = useRef(0)
+  const [phase, setPhase] = useState<Phase>('idle')
+  const [reduced, setReduced] = useState(false)
+  const [showTitle, setShowTitle] = useState(true)
+  const [fast, setFast] = useState(false)
+  const skipInProgressRef = useRef(false)
+  const skipDeviceIndexRef = useRef<number | null>(null)
+  const rafRef = useRef<number[]>([])
+  const skipScrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const changePhase = (next: Phase) => { phaseRef.current = next; setPhase(next) }
+  const clearTimers = () => { timersRef.current.forEach(clearTimeout); timersRef.current = [] }
+
+  // Fullscreen dimensions are handled by MorphDevice (100vw x 100svh).
+  // No transform scale based on aspect ratio is needed.
+  const prepareExpansion = () => {}
+
+  const start = () => {
+    if (startedRef.current) return
+    startedRef.current = true
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      changePhase('full')
+      requestAnimationFrame(prepareExpansion)
+      return
+    }
+    SEQUENCE.forEach(({ at, phase: next }) => {
+      timersRef.current.push(setTimeout(() => {
+        if (next === 'expanding') prepareExpansion()
+        changePhase(next)
+      }, at))
+    })
+  }
+
+  const skip = () => {
+    if (!startedRef.current || phaseRef.current === 'full' || skipInProgressRef.current) return
+    skipInProgressRef.current = true
+    clearTimers()
+    // Keep the device that is actually on screen. Expanding after first
+    // switching to TV caused two competing transitions and visual jumps.
+    skipDeviceIndexRef.current = phaseRef.current === 'laptop' ? 1 : phaseRef.current === 'tv' ? 2 : 0
+    setFast(true)
+    prepareExpansion()
+    changePhase('expanding')
+    timersRef.current.push(setTimeout(() => changePhase('full'), 400))
+  }
+
+  const toStage = () => {
+    stageRef.current?.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' })
+    lastSnapRef.current = Date.now()
+    start()
+  }
+  const toContent = () => {
+    if (phaseRef.current !== 'full') {
+      skip()
+      if (skipScrollTimerRef.current) clearTimeout(skipScrollTimerRef.current)
+      skipScrollTimerRef.current = setTimeout(() => contentRef.current?.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' }), 440)
+    } else {
+      contentRef.current?.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' })
+    }
+  }
 
   useEffect(() => {
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const root = document.documentElement
+    const previousOpacity = root.style.getPropertyValue('--about-opacity')
+    const previousVideo = root.style.getPropertyValue('--about-video')
+    root.style.setProperty('--about-opacity', '1')
+    root.style.setProperty('--about-video', '1')
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    setReduced(reduce)
+
+    const stage = stageRef.current
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting && e.intersectionRatio >= .55)) {
+        start()
+        observer.disconnect()
+      }
+    }, { threshold: [.1, .55, .85] })
+    if (stage) observer.observe(stage)
+
+    // One gesture enters the animation; the next gesture may skip it.
+    // No scroll lock: once the sequence is complete, native scrolling resumes.
+    const onWheel = (event: WheelEvent) => {
+      if (event.deltaY <= 0 || event.ctrlKey) return
+      const hero = heroRef.current?.getBoundingClientRect()
+      const panel = stageRef.current?.getBoundingClientRect()
+      if (!hero || !panel) return
+      if (hero.top > -40 && hero.bottom > window.innerHeight * .5) {
+        event.preventDefault()
+        if (Date.now() - lastSnapRef.current > 800) toStage()
+        return
+      }
+      if (panel.top < window.innerHeight * .3 && panel.bottom > window.innerHeight * .65 && phaseRef.current !== 'full') {
+        event.preventDefault()
+        if (Date.now() - lastSnapRef.current < 650 || skipInProgressRef.current) return
+        lastSnapRef.current = Date.now()
+        skip()
+        // The quick expansion is visible before advancing to the content.
+        if (skipScrollTimerRef.current) clearTimeout(skipScrollTimerRef.current)
+        skipScrollTimerRef.current = setTimeout(() => contentRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 440)
+      }
+    }
+    window.addEventListener('wheel', onWheel, { passive: false })
+
+    let touchY: number | null = null
+    const onTouchStart = (event: TouchEvent) => { touchY = event.touches[0]?.clientY ?? null }
+    const onTouchEnd = (event: TouchEvent) => {
+      if (touchY === null) return
+      const delta = touchY - (event.changedTouches[0]?.clientY ?? touchY)
+      touchY = null
+      if (delta < 45) return
+      const hero = heroRef.current?.getBoundingClientRect()
+      const panel = stageRef.current?.getBoundingClientRect()
+      if (hero && hero.bottom > window.innerHeight * .5 && hero.top > -window.innerHeight * .3) toStage()
+      else if (panel && panel.top < window.innerHeight * .35 && panel.bottom > window.innerHeight * .6 && phaseRef.current !== 'full') {
+        skip()
+      }
+    }
+    window.addEventListener('touchstart', onTouchStart, { passive: true })
+    window.addEventListener('touchend', onTouchEnd, { passive: true })
+
     let frame = 0
-
-    function update() {
+    const updateScroll = () => {
       frame = 0
-      const section = sectionRef.current
-      const hero = heroRef.current
-      const cities = citiesRef.current
-      const kicker = kickerRef.current
-      const device = deviceRef.current
-      if (!section || !hero || !cities || !kicker || !device) return
-
-      const vh = window.innerHeight / 100
-      const scrolled = Math.max(0, -section.getBoundingClientRect().top) / vh
-      const intro = clamp(scrolled / INTRO_VH)
-      const afterIntro = scrolled - INTRO_VH
-      const laptop = clamp((afterIntro - PHONE_VH) / LAPTOP_VH)
-      const tv = clamp((afterIntro - PHONE_VH - LAPTOP_VH) / TV_VH)
-      const expandProgress = clamp((afterIntro - PHONE_VH - LAPTOP_VH - TV_VH) / EXPAND_VH)
-      const vision = clamp((afterIntro - PHONE_VH - LAPTOP_VH - TV_VH - EXPAND_VH) / VISION_VH)
-      const easedIntro = 1 - Math.pow(1 - intro, 3)
-
-      const heroOpacity = String(1 - clamp(intro * 1.6))
-      hero.style.opacity = heroOpacity
-      hero.style.transform = reduceMotion ? '' : `scale(${1 - easedIntro * 0.4})`
-      cities.style.opacity = heroOpacity
-      kicker.style.opacity = heroOpacity
-      // Une fois le hero invisible, son bouton ne doit plus être cliquable ni atteignable au clavier.
-      hero.style.visibility = Number(heroOpacity) > 0.02 ? 'visible' : 'hidden'
-
-      device.style.opacity = String(clamp(intro * 1.5))
-      const introScale = expandProgress > 0.02 ? 1 : 2.8 - easedIntro * 1.8
-      device.style.transform = reduceMotion ? '' : `scale(${introScale})`
-
-      // Estompage très progressif de la vidéo, étalé sur toute la phase « vision »,
-      // qui s'arrête à VIDEO_FLOOR et y reste jusqu'en bas de page.
-      const fadeProgress = smooth(clamp((vision - VIDEO_FADE_START) / (1 - VIDEO_FADE_START)))
-      const videoOpacity = 1 - (1 - VIDEO_FLOOR) * fadeProgress
-      const contentReveal = smooth(clamp((scrolled - CONTENT_START_VH) / 6))
-      const headline = clamp(tv / 0.12) * (1 - clamp(vision / 0.08)) * (1 - contentReveal)
-      device.style.setProperty('--expand', easeInOut(expandProgress).toFixed(4))
-      device.style.setProperty('--video-opacity', videoOpacity.toFixed(3))
-      device.style.setProperty('--dim', (0.3 * smooth(vision)).toFixed(3))
-      const zoomFactor = window.matchMedia('(max-width: 500px)').matches ? 2.5 : 1
-  const headlineScale = 1 / (1 + easeInOut(expandProgress) * zoomFactor)
-  device.style.setProperty('--headline', headline.toFixed(3))
-  device.style.setProperty('--headline-scale', headlineScale.toFixed(4))
-
-      let stage = 0
-      if (tv > 0 || expandProgress > 0 || vision > 0) stage = 2
-      else if (laptop > 0) stage = 1
-
-      setActiveIndex(stage)
-      setExpanding(expandProgress > 0.005)
-      setPhoneCopy(stage === 0 && intro > 0.45 ? clamp((intro - 0.45) / 0.3) * (1 - laptop) : 0)
-      setLaptopCopy(stage === 1 ? clamp(laptop / 0.25) * (1 - tv) : 0)
-
-      // Le texte « À propos » passe du blanc (vidéo bien visible) au sombre (vidéo presque effacée).
-      const aboutOnVideo = vision > 0 ? clamp((videoOpacity - 0.3) / 0.4) : 0
-      root.style.setProperty('--about-opacity', smooth(clamp(vision / 0.015)).toFixed(3))
-      root.style.setProperty('--about-video', aboutOnVideo.toFixed(3))
+      const content = contentRef.current?.getBoundingClientRect()
+      if (!content) return
+      const visible = content.top > window.innerHeight * .68
+      // Keep the introduction white regardless of the scrolling position.
+      root.style.setProperty('--about-video', '1')
+      setShowTitle(current => current === visible ? current : visible)
     }
-    function onScroll() {
-      if (!frame) frame = requestAnimationFrame(update)
-    }
-
-    update()
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(updateScroll) }
     window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
+    updateScroll()
+
     return () => {
+      observer.disconnect()
+      clearTimers()
+      if (skipScrollTimerRef.current) clearTimeout(skipScrollTimerRef.current)
+      rafRef.current.forEach(cancelAnimationFrame)
+      window.removeEventListener('wheel', onWheel)
+      window.removeEventListener('touchstart', onTouchStart)
+      window.removeEventListener('touchend', onTouchEnd)
       window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
-      cancelAnimationFrame(frame)
-      root.style.removeProperty('--about-opacity')
-      root.style.removeProperty('--about-video')
+      if (frame) cancelAnimationFrame(frame)
+      root.style.setProperty('--about-opacity', previousOpacity)
+      root.style.setProperty('--about-video', previousVideo)
     }
+    // Only attach event handlers once. Refs hold current phase and nodes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  const expanded = phase === 'expanding' || phase === 'full'
+  const deviceIndex = skipDeviceIndexRef.current ?? (phase === 'laptop' ? 1 : phase === 'tv' || expanded ? 2 : 0)
+  const titleBig = expanded
+
   return (
-    <section ref={sectionRef} aria-label="Fleir et nos formats" className="relative">
-      {/*
-        Panneau « collant » : il reste à l'écran tant que la section existe.
-        Comme la section englobe aussi le contenu (children) ci-dessous, la vidéo
-        reste en fond jusqu'à la toute fin du défilement.
-      */}
-      <div className="sticky top-0 h-svh overflow-hidden">
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div ref={deviceRef} className="opacity-0 will-change-transform">
-            <MorphDevice activeIndex={activeIndex} expanding={expanding} />
-          </div>
-        </div>
-
-        {/* Animation 1 (téléphone) : mobile, sous l'appareil */}
-        <div
-          className="pointer-events-none absolute bottom-[2svh] left-1/2 z-10 w-[min(18rem,82vw)] text-center md:hidden"
-          style={{
-            opacity: phoneCopy,
-            transform: `translate(-50%, ${10 * (1 - phoneCopy)}px)`,
-          }}
-        >
-          <CopyBlock title={phoneTitle} subtitle={phoneSubtitle} compact />
-        </div>
-
-        {/* Animation 1 (téléphone) : bureau, à droite du téléphone qui reste centré */}
-        <div
-          className="pointer-events-none absolute top-1/2 z-10 hidden text-left md:block"
-          style={{
-            left: `calc(50% + ${phoneHalfW} + 4vw)`,
-            width: `min(24rem, calc(41vw - ${phoneHalfW}))`,
-            opacity: phoneCopy,
-            transform: `translate(${-16 * (1 - phoneCopy)}px, -50%)`,
-          }}
-        >
-          <CopyBlock title={phoneTitle} subtitle={phoneSubtitle} />
-        </div>
-
-        {/* Animation 2 (ordinateur) : bureau, à droite */}
-        <div
-          className="pointer-events-none absolute top-1/2 right-[1vw] z-10 hidden text-right md:block"
-          style={{
-            width: 'min(24rem, 29vw)',
-            opacity: laptopCopy,
-            transform: `translate(${16 * (1 - laptopCopy)}px, -50%)`,
-          }}
-        >
-          <CopyBlock title={laptopTitle} subtitle={laptopSubtitle} />
-        </div>
-
-        {/* Animation 2 (ordinateur) : mobile */}
-        <div
-          className="pointer-events-none absolute bottom-[2svh] left-1/2 z-10 w-[min(18rem,82vw)] text-center md:hidden"
-          style={{
-            opacity: laptopCopy,
-            transform: `translate(-50%, ${10 * (1 - laptopCopy)}px)`,
-          }}
-        >
-          <CopyBlock title={laptopTitle} subtitle={laptopSubtitle} compact />
-        </div>
-
-        <div
-          ref={heroRef}
-          className="pointer-events-none absolute inset-0 flex origin-left items-center px-6 will-change-transform md:px-12 lg:px-20"
-        >
-          <Hero />
-        </div>
-
-        <p
-          ref={citiesRef}
-          className="pointer-events-none absolute top-6 right-6 z-10 text-base font-medium tracking-tight text-muted-foreground md:top-10 md:right-12 md:text-xl lg:right-20"
-        >
-          Paris · Bordeaux
-        </p>
-
-        <p
-          ref={kickerRef}
-          className="pointer-events-none absolute top-14 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap text-sm font-medium tracking-tight text-muted-foreground md:top-10 md:text-base"
-        >
-          Production audiovisuelle
-        </p>
+    <section className="relative" aria-label="Fleir et nos formats">
+      <div ref={heroRef} className="relative flex h-svh min-h-[480px] items-center overflow-hidden bg-background px-6 md:px-12 lg:px-20">
+        <div className="w-full -translate-y-[9svh] md:translate-y-0"><Hero /></div>
+        <p className="pointer-events-none absolute right-6 top-16 text-sm font-medium tracking-tight text-muted-foreground md:right-12 md:top-8">Paris · Bordeaux</p>
+        <p className="pointer-events-none absolute left-1/2 top-5 -translate-x-1/2 whitespace-nowrap text-sm font-medium tracking-tight text-muted-foreground md:top-8">Production audiovisuelle</p>
+        <button type="button" onClick={toStage} aria-label="Découvrir l'animation" className="fleir-scroll-cue absolute bottom-[max(5.5rem,12svh)] left-1/2 z-30 flex size-11 -translate-x-1/2 items-center justify-center rounded-full text-foreground/75 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v17m-7-7 7 7 7-7" /></svg>
+        </button>
       </div>
 
-      {/*
-        Calque de contenu : il recouvre le panneau (marge négative de 100svh).
-        Le vide du haut laisse jouer les animations ; le contenu (Contact) arrive ensuite
-        par-dessus la vidéo. Le calque laisse passer les clics, sauf sur Contact lui-même.
-      */}
-      <div className="pointer-events-none relative z-10 -mt-[100svh]">
-        <div aria-hidden="true" style={{ height: `${CONTENT_START_VH}svh` }} />
-        {children}
+      {/* The sticky screen and content belong to ONE section. The video never unmounts. */}
+      <div className="relative isolate">
+        <div ref={stageRef} className="sticky top-0 h-svh min-h-[480px] overflow-hidden bg-background">
+          <div ref={deviceRef} className={`pointer-events-none absolute inset-0 z-10 flex items-center justify-center transition-transform duration-700 ${phase === 'phone' || phase === 'laptop' || (skipDeviceIndexRef.current !== null && skipDeviceIndexRef.current < 2) ? 'md:-translate-x-[12vw]' : 'translate-x-0'}`} style={{ '--expand': expanded ? 1 : 0, '--video-opacity': 1, '--dim': 0, '--headline': 0, '--headline-scale': 1 } as CSSProperties}>
+            <MorphDevice activeIndex={deviceIndex} expanding={expanded} fastExpansion={fast} />
+          </div>
+          {/* One text node moves from the side of the devices to the center of the video. */}
+          <div className={`pointer-events-none absolute z-20 transition-[left,top,width,transform,opacity] ${fast ? 'duration-[400ms]' : 'duration-700'} ease-out ${titleBig ? 'left-1/2 top-1/2 w-[95%] -translate-x-1/2 -translate-y-1/2 text-center' : phase === 'tv' ? 'left-1/2 top-1/2 w-[64%] -translate-x-1/2 -translate-y-1/2 text-center md:w-[60%]' : 'left-1/2 top-1/2 w-[60%] -translate-x-1/2 -translate-y-1/2 text-center md:left-[82%] md:top-1/2 md:w-[30%]'}`} style={{ opacity: phase === 'idle' || !showTitle ? 0 : 1 }}>
+            <p className={`font-semibold tracking-tight transition-[font-size,color] ${fast ? 'duration-[400ms]' : 'duration-700'} ${titleBig ? 'text-[clamp(2.3rem,7vw,7rem)] text-white drop-shadow-xl' : phase === 'tv' ? 'text-[clamp(1.4rem,3.4vw,3.2rem)] text-white drop-shadow-xl' : 'text-[clamp(1.05rem,4vw,1.4rem)] leading-tight text-white drop-shadow-xl md:text-[clamp(1.3rem,2.35vw,2.6rem)] md:text-foreground'}`}>Être visible, partout</p>
+          </div>
+          {showTitle && <button type="button" onClick={toContent} aria-label="Passer l'animation et lire la présentation" className={`fleir-scroll-cue absolute bottom-[max(5.5rem,12svh)] left-1/2 z-30 flex size-11 -translate-x-1/2 items-center justify-center rounded-full hover:text-primary focus-visible:outline-2 focus-visible:outline-primary ${expanded ? 'text-white' : 'text-foreground/75'}`}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v17m-7-7 7 7 7-7" /></svg>
+          </button>}
+        </div>
+        {/* Transparent overlay reveals the original Contact section over the sticky video. */}
+        <div className="pointer-events-none relative z-20 -mt-[100svh]">
+          <div aria-hidden="true" className="h-svh" />
+          <div ref={contentRef} className="pointer-events-auto relative isolate">{children}</div>
+        </div>
       </div>
     </section>
   )

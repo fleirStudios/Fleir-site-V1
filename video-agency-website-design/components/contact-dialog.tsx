@@ -193,7 +193,7 @@ type Errors = Partial<Record<'name' | 'phone' | 'email' | 'slot', string>>
 const fieldClass =
   'w-full rounded-xl border border-input bg-background px-4 py-3 text-base outline-none transition focus:border-primary focus:ring-4 focus:ring-ring/20 aria-[invalid=true]:border-destructive'
 
-function CallbackForm({ onClose }: { onClose: () => void }) {
+export function CallbackForm({ onClose = () => {} }: { onClose?: () => void }) {
   const today = useMemo(getParisNow, [])
   const todayNum = dayNumber(today)
   const lastNum = todayNum + BOOKING_HORIZON_DAYS
