@@ -26,6 +26,10 @@ export function MorphSection({ children }: { children?: ReactNode }) {
   const [reduced, setReduced] = useState(false)
   const [showTitle, setShowTitle] = useState(true)
   const [fast, setFast] = useState(false)
+  const skipInProgressRef = useRef(false)
+  const skipDeviceIndexRef = useRef<number | null>(null)
+  const rafRef = useRef<number[]>([])
+  const skipScrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const changePhase = (next: Phase) => { phaseRef.current = next; setPhase(next) }
   const clearTimers = () => { timersRef.current.forEach(clearTimeout); timersRef.current = [] }
@@ -36,7 +40,10 @@ export function MorphSection({ children }: { children?: ReactNode }) {
     const screen = node?.querySelector('[data-fleir-screen]') as HTMLElement | null
     if (!node || !screen) return
     const rect = screen.getBoundingClientRect()
-    const factor = Math.max(window.innerWidth / Math.max(1, rect.width), window.innerHeight / Math.max(1, rect.height)) * 1.12
+    const factor = Math.max(
+      (2 * Math.max(rect.left + rect.width / 2, window.innerWidth - rect.left - rect.width / 2)) / Math.max(1, rect.width),
+      (2 * Math.max(rect.top + rect.height / 2, window.innerHeight - rect.top - rect.height / 2)) / Math.max(1, rect.height),
+    ) * 1.08
     node.style.setProperty('--zoom-factor', String(Math.max(0, factor - 1)))
   }
 
@@ -57,18 +64,16 @@ export function MorphSection({ children }: { children?: ReactNode }) {
   }
 
   const skip = () => {
-    if (!startedRef.current || phaseRef.current === 'full') return
+    if (!startedRef.current || phaseRef.current === 'full' || skipInProgressRef.current) return
+    skipInProgressRef.current = true
     clearTimers()
+    // Keep the device that is actually on screen. Expanding after first
+    // switching to TV caused two competing transitions and visual jumps.
+    skipDeviceIndexRef.current = phaseRef.current === 'laptop' ? 1 : phaseRef.current === 'tv' ? 2 : 0
     setFast(true)
-    // Move to TV first, then run the same expansion at 400ms instead of 750ms.
-    changePhase('tv')
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        prepareExpansion()
-        changePhase('expanding')
-        timersRef.current.push(setTimeout(() => changePhase('full'), 400))
-      })
-    })
+    prepareExpansion()
+    changePhase('expanding')
+    timersRef.current.push(setTimeout(() => changePhase('full'), 400))
   }
 
   const toStage = () => {
@@ -79,7 +84,8 @@ export function MorphSection({ children }: { children?: ReactNode }) {
   const toContent = () => {
     if (phaseRef.current !== 'full') {
       skip()
-      setTimeout(() => contentRef.current?.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' }), 420)
+      if (skipScrollTimerRef.current) clearTimeout(skipScrollTimerRef.current)
+      skipScrollTimerRef.current = setTimeout(() => contentRef.current?.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' }), 440)
     } else {
       contentRef.current?.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' })
     }
@@ -117,11 +123,12 @@ export function MorphSection({ children }: { children?: ReactNode }) {
       }
       if (panel.top < window.innerHeight * .3 && panel.bottom > window.innerHeight * .65 && phaseRef.current !== 'full') {
         event.preventDefault()
-        if (Date.now() - lastSnapRef.current < 650) return
+        if (Date.now() - lastSnapRef.current < 650 || skipInProgressRef.current) return
         lastSnapRef.current = Date.now()
         skip()
         // The quick expansion is visible before advancing to the content.
-        setTimeout(() => contentRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 420)
+        if (skipScrollTimerRef.current) clearTimeout(skipScrollTimerRef.current)
+        skipScrollTimerRef.current = setTimeout(() => contentRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 440)
       }
     }
     window.addEventListener('wheel', onWheel, { passive: false })
@@ -149,9 +156,8 @@ export function MorphSection({ children }: { children?: ReactNode }) {
       const content = contentRef.current?.getBoundingClientRect()
       if (!content) return
       const visible = content.top > window.innerHeight * .68
-      // White copy over the moving image, then gradually darken as the light overlay grows.
-      const fade = Math.max(0, Math.min(1, (window.innerHeight * .9 - content.top) / (window.innerHeight * .85)))
-      root.style.setProperty('--about-video', String(1 - fade))
+      // Keep the introduction white regardless of the scrolling position.
+      root.style.setProperty('--about-video', '1')
       setShowTitle(current => current === visible ? current : visible)
     }
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(updateScroll) }
@@ -161,6 +167,8 @@ export function MorphSection({ children }: { children?: ReactNode }) {
     return () => {
       observer.disconnect()
       clearTimers()
+      if (skipScrollTimerRef.current) clearTimeout(skipScrollTimerRef.current)
+      rafRef.current.forEach(cancelAnimationFrame)
       window.removeEventListener('wheel', onWheel)
       window.removeEventListener('touchstart', onTouchStart)
       window.removeEventListener('touchend', onTouchEnd)
@@ -174,7 +182,7 @@ export function MorphSection({ children }: { children?: ReactNode }) {
   }, [])
 
   const expanded = phase === 'expanding' || phase === 'full'
-  const deviceIndex = phase === 'laptop' ? 1 : phase === 'tv' || expanded ? 2 : 0
+  const deviceIndex = skipDeviceIndexRef.current ?? (phase === 'laptop' ? 1 : phase === 'tv' || expanded ? 2 : 0)
   const titleBig = expanded
 
   return (
@@ -191,12 +199,12 @@ export function MorphSection({ children }: { children?: ReactNode }) {
       {/* The sticky screen and content belong to ONE section. The video never unmounts. */}
       <div className="relative isolate">
         <div ref={stageRef} className="sticky top-0 h-svh min-h-[480px] overflow-hidden bg-background">
-          <div ref={deviceRef} className={`pointer-events-none absolute inset-0 z-10 flex items-center justify-center transition-transform duration-700 ${phase === 'phone' || phase === 'laptop' ? 'md:-translate-x-[12vw]' : 'translate-x-0'}`} style={{ '--expand': expanded ? 1 : 0, '--video-opacity': 1, '--dim': 0, '--headline': 0, '--headline-scale': 1 } as CSSProperties}>
+          <div ref={deviceRef} className={`pointer-events-none absolute inset-0 z-10 flex items-center justify-center transition-transform duration-700 ${phase === 'phone' || phase === 'laptop' || (skipDeviceIndexRef.current !== null && skipDeviceIndexRef.current < 2) ? 'md:-translate-x-[12vw]' : 'translate-x-0'}`} style={{ '--expand': expanded ? 1 : 0, '--video-opacity': 1, '--dim': 0, '--headline': 0, '--headline-scale': 1 } as CSSProperties}>
             <MorphDevice activeIndex={deviceIndex} expanding={expanded} fastExpansion={fast} />
           </div>
           {/* One text node moves from the side of the devices to the center of the video. */}
-          <div className={`pointer-events-none absolute z-20 transition-[left,top,width,transform,opacity] duration-700 ease-out ${titleBig ? 'left-1/2 top-1/2 w-[95%] -translate-x-1/2 -translate-y-1/2 text-center' : 'left-1/2 top-[82%] w-[90%] -translate-x-1/2 -translate-y-1/2 text-center md:left-[82%] md:top-1/2 md:w-[30%]'}`} style={{ opacity: phase === 'idle' || !showTitle ? 0 : 1 }}>
-            <p className={`font-semibold tracking-tight transition-[font-size,color] duration-700 ${titleBig ? 'text-[clamp(2.3rem,7vw,7rem)] text-white drop-shadow-xl' : 'text-[clamp(1.3rem,2.35vw,2.6rem)] text-foreground'}`}>Être visible, partout</p>
+          <div className={`pointer-events-none absolute z-20 transition-[left,top,width,transform,opacity] ${fast ? 'duration-[400ms]' : 'duration-700'} ease-out ${titleBig ? 'left-1/2 top-1/2 w-[95%] -translate-x-1/2 -translate-y-1/2 text-center' : phase === 'tv' ? 'left-1/2 top-1/2 w-[60%] -translate-x-1/2 -translate-y-1/2 text-center' : 'left-1/2 top-[82%] w-[90%] -translate-x-1/2 -translate-y-1/2 text-center md:left-[82%] md:top-1/2 md:w-[30%]'}`} style={{ opacity: phase === 'idle' || !showTitle ? 0 : 1 }}>
+            <p className={`font-semibold tracking-tight transition-[font-size,color] ${fast ? 'duration-[400ms]' : 'duration-700'} ${titleBig ? 'text-[clamp(2.3rem,7vw,7rem)] text-white drop-shadow-xl' : phase === 'tv' ? 'text-[clamp(1.4rem,3.4vw,3.2rem)] text-white drop-shadow-xl' : 'text-[clamp(1.3rem,2.35vw,2.6rem)] text-foreground'}`}>Être visible, partout</p>
           </div>
           {showTitle && <button type="button" onClick={toContent} aria-label="Passer l'animation et lire la présentation" className={`fleir-scroll-cue absolute bottom-[max(5.5rem,12svh)] left-1/2 z-30 flex size-11 -translate-x-1/2 items-center justify-center rounded-full hover:text-primary focus-visible:outline-2 focus-visible:outline-primary ${expanded ? 'text-white' : 'text-foreground/75'}`}>
             <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v17m-7-7 7 7 7-7" /></svg>

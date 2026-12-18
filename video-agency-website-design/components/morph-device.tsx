@@ -81,12 +81,12 @@ function LaptopDeck({ visible }: { visible: boolean }) {
  */
 export function MorphDevice({ activeIndex, expanding = false, fastExpansion = false }: { activeIndex: number; expanding?: boolean; fastExpansion?: boolean }) {
   const shape = shapes[activeIndex]
-  const isExpanding = activeIndex === 2 && expanding
+  const isExpanding = expanding
   const motion = isExpanding ? (fastExpansion ? 'transition-[transform,border-radius,opacity] duration-[400ms] ease-out' : 'transition-[transform,border-radius,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]') : ease
 
   const screenWidth = `calc(100% - ${shape.bezel} * 2)`
   const screenHeight = `calc(100% - ${shape.bezel} * 2)`
-  const screenRadius = activeIndex === 2 ? '0px' : shape.inner
+  const screenRadius = isExpanding || activeIndex === 2 ? '0px' : shape.inner
 
   return (
     <div className={`relative ${motion}`} style={{ transform: `translateY(${isExpanding ? '0px' : shape.shift})` }}>
