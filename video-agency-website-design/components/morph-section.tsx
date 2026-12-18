@@ -188,9 +188,9 @@ export function MorphSection({ children }: { children?: ReactNode }) {
   return (
     <section className="relative" aria-label="Fleir et nos formats">
       <div ref={heroRef} className="relative flex h-svh min-h-[480px] items-center overflow-hidden bg-background px-6 md:px-12 lg:px-20">
-        <Hero />
-        <p className="pointer-events-none absolute right-6 top-8 text-sm font-medium tracking-tight text-muted-foreground md:right-12">Paris · Bordeaux</p>
-        <p className="pointer-events-none absolute left-1/2 top-8 -translate-x-1/2 whitespace-nowrap text-sm font-medium tracking-tight text-muted-foreground">Production audiovisuelle</p>
+        <div className="w-full -translate-y-[9svh] md:translate-y-0"><Hero /></div>
+        <p className="pointer-events-none absolute right-6 top-16 text-sm font-medium tracking-tight text-muted-foreground md:right-12 md:top-8">Paris · Bordeaux</p>
+        <p className="pointer-events-none absolute left-1/2 top-5 -translate-x-1/2 whitespace-nowrap text-sm font-medium tracking-tight text-muted-foreground md:top-8">Production audiovisuelle</p>
         <button type="button" onClick={toStage} aria-label="Découvrir l'animation" className="fleir-scroll-cue absolute bottom-[max(5.5rem,12svh)] left-1/2 z-30 flex size-11 -translate-x-1/2 items-center justify-center rounded-full text-foreground/75 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary">
           <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v17m-7-7 7 7 7-7" /></svg>
         </button>
@@ -203,8 +203,8 @@ export function MorphSection({ children }: { children?: ReactNode }) {
             <MorphDevice activeIndex={deviceIndex} expanding={expanded} fastExpansion={fast} />
           </div>
           {/* One text node moves from the side of the devices to the center of the video. */}
-          <div className={`pointer-events-none absolute z-20 transition-[left,top,width,transform,opacity] ${fast ? 'duration-[400ms]' : 'duration-700'} ease-out ${titleBig ? 'left-1/2 top-1/2 w-[95%] -translate-x-1/2 -translate-y-1/2 text-center' : phase === 'tv' ? 'left-1/2 top-1/2 w-[60%] -translate-x-1/2 -translate-y-1/2 text-center' : 'left-1/2 top-[82%] w-[90%] -translate-x-1/2 -translate-y-1/2 text-center md:left-[82%] md:top-1/2 md:w-[30%]'}`} style={{ opacity: phase === 'idle' || !showTitle ? 0 : 1 }}>
-            <p className={`font-semibold tracking-tight transition-[font-size,color] ${fast ? 'duration-[400ms]' : 'duration-700'} ${titleBig ? 'text-[clamp(2.3rem,7vw,7rem)] text-white drop-shadow-xl' : phase === 'tv' ? 'text-[clamp(1.4rem,3.4vw,3.2rem)] text-white drop-shadow-xl' : 'text-[clamp(1.3rem,2.35vw,2.6rem)] text-foreground'}`}>Être visible, partout</p>
+          <div className={`pointer-events-none absolute z-20 transition-[left,top,width,transform,opacity] ${fast ? 'duration-[400ms]' : 'duration-700'} ease-out ${titleBig ? 'left-1/2 top-1/2 w-[95%] -translate-x-1/2 -translate-y-1/2 text-center' : phase === 'tv' ? 'left-1/2 top-1/2 w-[64%] -translate-x-1/2 -translate-y-1/2 text-center md:w-[60%]' : 'left-1/2 top-1/2 w-[60%] -translate-x-1/2 -translate-y-1/2 text-center md:left-[82%] md:top-1/2 md:w-[30%]'}`} style={{ opacity: phase === 'idle' || !showTitle ? 0 : 1 }}>
+            <p className={`font-semibold tracking-tight transition-[font-size,color] ${fast ? 'duration-[400ms]' : 'duration-700'} ${titleBig ? 'text-[clamp(2.3rem,7vw,7rem)] text-white drop-shadow-xl' : phase === 'tv' ? 'text-[clamp(1.4rem,3.4vw,3.2rem)] text-white drop-shadow-xl' : 'text-[clamp(1.05rem,4vw,1.4rem)] leading-tight text-white drop-shadow-xl md:text-[clamp(1.3rem,2.35vw,2.6rem)] md:text-foreground'}`}>Être visible, partout</p>
           </div>
           {showTitle && <button type="button" onClick={toContent} aria-label="Passer l'animation et lire la présentation" className={`fleir-scroll-cue absolute bottom-[max(5.5rem,12svh)] left-1/2 z-30 flex size-11 -translate-x-1/2 items-center justify-center rounded-full hover:text-primary focus-visible:outline-2 focus-visible:outline-primary ${expanded ? 'text-white' : 'text-foreground/75'}`}>
             <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v17m-7-7 7 7 7-7" /></svg>
