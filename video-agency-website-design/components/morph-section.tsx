@@ -90,7 +90,7 @@ export function MorphSection({ children }: { children?: ReactNode }) {
     const previousOpacity = root.style.getPropertyValue('--about-opacity')
     const previousVideo = root.style.getPropertyValue('--about-video')
     root.style.setProperty('--about-opacity', '1')
-    root.style.setProperty('--about-video', '0')
+    root.style.setProperty('--about-video', '1')
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     setReduced(reduce)
 
@@ -149,6 +149,9 @@ export function MorphSection({ children }: { children?: ReactNode }) {
       const content = contentRef.current?.getBoundingClientRect()
       if (!content) return
       const visible = content.top > window.innerHeight * .68
+      // White copy over the moving image, then gradually darken as the light overlay grows.
+      const fade = Math.max(0, Math.min(1, (window.innerHeight * .9 - content.top) / (window.innerHeight * .85)))
+      root.style.setProperty('--about-video', String(1 - fade))
       setShowTitle(current => current === visible ? current : visible)
     }
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(updateScroll) }
@@ -188,12 +191,12 @@ export function MorphSection({ children }: { children?: ReactNode }) {
       {/* The sticky screen and content belong to ONE section. The video never unmounts. */}
       <div className="relative isolate">
         <div ref={stageRef} className="sticky top-0 h-svh min-h-[480px] overflow-hidden bg-background">
-          <div ref={deviceRef} className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center" style={{ '--expand': expanded ? 1 : 0, '--video-opacity': 1, '--dim': 0, '--headline': 0, '--headline-scale': 1 } as CSSProperties}>
+          <div ref={deviceRef} className={`pointer-events-none absolute inset-0 z-10 flex items-center justify-center transition-transform duration-700 ${phase === 'phone' || phase === 'laptop' ? 'md:-translate-x-[12vw]' : 'translate-x-0'}`} style={{ '--expand': expanded ? 1 : 0, '--video-opacity': 1, '--dim': 0, '--headline': 0, '--headline-scale': 1 } as CSSProperties}>
             <MorphDevice activeIndex={deviceIndex} expanding={expanded} fastExpansion={fast} />
           </div>
           {/* One text node moves from the side of the devices to the center of the video. */}
-          <div className={`pointer-events-none absolute z-20 transition-[left,top,width,transform,opacity] duration-700 ease-out ${titleBig ? 'left-1/2 top-1/2 w-[95%] -translate-x-1/2 -translate-y-1/2 text-center' : 'left-1/2 top-[82%] w-[90%] -translate-x-1/2 -translate-y-1/2 text-center md:left-[78%] md:top-1/2 md:w-[38%]'}`} style={{ opacity: phase === 'idle' || !showTitle ? 0 : 1 }}>
-            <p className={`font-semibold tracking-tight transition-[font-size,color] duration-700 ${titleBig ? 'text-[clamp(2.3rem,7vw,7rem)] text-white drop-shadow-xl' : 'text-[clamp(1.4rem,2.8vw,3rem)] text-foreground'}`}>Être visible, partout</p>
+          <div className={`pointer-events-none absolute z-20 transition-[left,top,width,transform,opacity] duration-700 ease-out ${titleBig ? 'left-1/2 top-1/2 w-[95%] -translate-x-1/2 -translate-y-1/2 text-center' : 'left-1/2 top-[82%] w-[90%] -translate-x-1/2 -translate-y-1/2 text-center md:left-[82%] md:top-1/2 md:w-[30%]'}`} style={{ opacity: phase === 'idle' || !showTitle ? 0 : 1 }}>
+            <p className={`font-semibold tracking-tight transition-[font-size,color] duration-700 ${titleBig ? 'text-[clamp(2.3rem,7vw,7rem)] text-white drop-shadow-xl' : 'text-[clamp(1.3rem,2.35vw,2.6rem)] text-foreground'}`}>Être visible, partout</p>
           </div>
           {showTitle && <button type="button" onClick={toContent} aria-label="Passer l'animation et lire la présentation" className={`fleir-scroll-cue absolute bottom-[max(5.5rem,12svh)] left-1/2 z-30 flex size-11 -translate-x-1/2 items-center justify-center rounded-full hover:text-primary focus-visible:outline-2 focus-visible:outline-primary ${expanded ? 'text-white' : 'text-foreground/75'}`}>
             <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v17m-7-7 7 7 7-7" /></svg>
