@@ -92,11 +92,10 @@ export function MorphDevice({ activeIndex, expanding = false, fastExpansion = fa
     <div className={`relative ${motion}`} style={{ transform: `translateY(${isExpanding ? '0px' : shape.shift})` }}>
       <div className={`relative ${motion}`} style={{ width: shape.width, height: shape.height }}>
         <div
-          className={`morph-expand-surface absolute inset-0 bg-device ${motion}`}
+          className={`absolute inset-0 bg-device transition-opacity ${fastExpansion ? 'duration-150' : 'duration-300'}`}
           style={{
             borderRadius: shape.radius,
-            opacity: 1,
-            transform: isExpanding ? 'scale(calc(1 + var(--expand, 0) * var(--zoom-factor, 1)))' : 'none',
+            opacity: isExpanding ? 0 : 1,
           }}
           aria-hidden="true"
         />
@@ -139,24 +138,24 @@ export function MorphDevice({ activeIndex, expanding = false, fastExpansion = fa
         </div>
 
         <span
-          className={`absolute left-1/2 top-[18px] h-[22px] w-[28%] -translate-x-1/2 rounded-full bg-device ${ease} ${
-            activeIndex === 0 ? 'opacity-100' : 'opacity-0'
+          className={`absolute left-1/2 top-[18px] h-[22px] w-[28%] -translate-x-1/2 rounded-full bg-device ${fastExpansion ? 'transition-opacity duration-150' : ease} ${
+            activeIndex === 0 && !isExpanding ? 'opacity-100' : 'opacity-0'
           }`}
           aria-hidden="true"
         />
 
         <span
-          className={`absolute left-1/2 top-[5px] size-1.5 -translate-x-1/2 rounded-full bg-[#3a3a3c] ${ease} ${
-            activeIndex === 1 ? 'opacity-100' : 'opacity-0'
+          className={`absolute left-1/2 top-[5px] size-1.5 -translate-x-1/2 rounded-full bg-[#3a3a3c] ${fastExpansion ? 'transition-opacity duration-150' : ease} ${
+            activeIndex === 1 && !isExpanding ? 'opacity-100' : 'opacity-0'
           }`}
           aria-hidden="true"
         />
 
-        <LaptopDeck visible={activeIndex === 1} />
+        <LaptopDeck visible={activeIndex === 1 && !isExpanding} />
 
         <span
           className={`absolute left-1/2 top-full flex -translate-x-1/2 flex-col items-center ${ease} ${
-            activeIndex === 2 && !expanding ? 'translate-y-0 opacity-100 delay-200' : 'translate-y-6 opacity-0'
+            activeIndex === 2 && !isExpanding ? 'translate-y-0 opacity-100 delay-200' : 'translate-y-6 opacity-0'
           }`}
           aria-hidden="true"
         >
