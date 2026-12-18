@@ -84,8 +84,8 @@ export function MorphDevice({ activeIndex, expanding = false, fastExpansion = fa
   const isExpanding = expanding
   const motion = isExpanding ? (fastExpansion ? 'transition-[transform,border-radius,opacity] duration-[400ms] ease-out' : 'transition-[transform,border-radius,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]') : ease
 
-  const screenWidth = `calc(100% - ${shape.bezel} * 2)`
-  const screenHeight = `calc(100% - ${shape.bezel} * 2)`
+  const screenWidth = isExpanding ? '100vw' : `calc(100% - ${shape.bezel} * 2)`
+  const screenHeight = isExpanding ? '100svh' : `calc(100% - ${shape.bezel} * 2)`
   const screenRadius = isExpanding || activeIndex === 2 ? '0px' : shape.inner
 
   return (
@@ -107,9 +107,7 @@ export function MorphDevice({ activeIndex, expanding = false, fastExpansion = fa
             width: screenWidth,
             height: screenHeight,
             borderRadius: screenRadius,
-            transform: isExpanding
-              ? 'translate(-50%, -50%) scale(calc(1 + var(--expand, 0) * var(--zoom-factor, 1)))'
-              : 'translate(-50%, -50%)',
+            transform: 'translate(-50%, -50%)',
             opacity: 'var(--video-opacity, 1)',
           }}
         >
@@ -153,9 +151,10 @@ export function MorphDevice({ activeIndex, expanding = false, fastExpansion = fa
 
         <LaptopDeck visible={activeIndex === 1 && !isExpanding} />
 
+        {/* Stand is anchored to the television frame, so it follows its dimensions. */}
         <span
-          className={`absolute left-1/2 top-full flex -translate-x-1/2 flex-col items-center ${ease} ${
-            activeIndex === 2 && !isExpanding ? 'translate-y-0 opacity-100 delay-200' : 'translate-y-6 opacity-0'
+          className={`pointer-events-none absolute left-1/2 top-full flex -translate-x-1/2 flex-col items-center transition-opacity ${fastExpansion ? 'duration-150' : 'duration-300'} ${
+            activeIndex === 2 && !isExpanding ? 'opacity-100' : 'opacity-0'
           }`}
           aria-hidden="true"
         >

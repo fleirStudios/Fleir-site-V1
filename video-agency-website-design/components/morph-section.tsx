@@ -34,18 +34,9 @@ export function MorphSection({ children }: { children?: ReactNode }) {
   const changePhase = (next: Phase) => { phaseRef.current = next; setPhase(next) }
   const clearTimers = () => { timersRef.current.forEach(clearTimeout); timersRef.current = [] }
 
-  // Measure the *actual* TV screen; scale that same video surface to fill the viewport.
-  const prepareExpansion = () => {
-    const node = deviceRef.current
-    const screen = node?.querySelector('[data-fleir-screen]') as HTMLElement | null
-    if (!node || !screen) return
-    const rect = screen.getBoundingClientRect()
-    const factor = Math.max(
-      (2 * Math.max(rect.left + rect.width / 2, window.innerWidth - rect.left - rect.width / 2)) / Math.max(1, rect.width),
-      (2 * Math.max(rect.top + rect.height / 2, window.innerHeight - rect.top - rect.height / 2)) / Math.max(1, rect.height),
-    ) * 1.08
-    node.style.setProperty('--zoom-factor', String(Math.max(0, factor - 1)))
-  }
+  // Fullscreen dimensions are handled by MorphDevice (100vw x 100svh).
+  // No transform scale based on aspect ratio is needed.
+  const prepareExpansion = () => {}
 
   const start = () => {
     if (startedRef.current) return
