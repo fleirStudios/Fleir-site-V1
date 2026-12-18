@@ -136,7 +136,9 @@
   .fleir-scroll-arrow { animation: none; }
 }
 
-/* Add these rules to the END of app/globals.css. Do not replace the whole stylesheet. */
-.fleir-scroll-cue svg { animation: fleir-scroll-float 2.4s ease-in-out infinite; }
-@keyframes fleir-scroll-float { 0%,100% { transform: translateY(-4px); opacity: .6; } 50% { transform: translateY(4px); opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .fleir-scroll-cue svg { animation: none; } }
+/* Fleir: introductory copy remains white over the moving background. */
+.fleir-home-content .about-copy,
+.fleir-home-content .about-copy .about-strong {
+  color: #fff !important;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, .65), 0 4px 35px rgba(0, 0, 0, .35);
+}
