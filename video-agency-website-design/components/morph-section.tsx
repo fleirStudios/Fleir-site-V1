@@ -20,6 +20,7 @@ export function MorphSection({ children }: { children?: ReactNode }) {
   const deviceRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
   const startedRef = useRef(false)
+  const [showEndTitle, setShowEndTitle] = useState(true)
 
   useEffect(() => {
     const root = document.documentElement
@@ -62,8 +63,15 @@ export function MorphSection({ children }: { children?: ReactNode }) {
       }
     }, { threshold: [0, 0.2, 0.5] })
     if (panel) observer.observe(panel)
+    const onScroll = () => {
+      if (!contentRef.current) return
+      setShowEndTitle(contentRef.current.getBoundingClientRect().top > window.innerHeight * 0.6)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    onScroll()
     return () => {
       observer.disconnect()
+      window.removeEventListener('scroll', onScroll)
       timers.forEach(clearTimeout)
       root.style.setProperty('--about-opacity', oldOpacity)
       root.style.setProperty('--about-video', oldVideo)
@@ -89,18 +97,28 @@ export function MorphSection({ children }: { children?: ReactNode }) {
         {arrow(() => scrollTo(animationRef.current))}
       </div>
 
-      {/* L'animation ne démarre que lorsque ce second écran entre dans le champ. */}
-      <div ref={animationRef} id="animation-fleir" className="relative h-svh min-h-[480px] overflow-hidden bg-background">
+      {/* Sticky stage: one video remains behind the introduction and gallery. */}
+      <div className="relative isolate">
+      <div ref={animationRef} id="animation-fleir" className="sticky top-0 h-svh min-h-[480px] overflow-hidden bg-background">
         <div ref={deviceRef} className="pointer-events-none absolute inset-0 flex items-center justify-center" style={{ '--expand': isExpanded ? 1 : 0, '--video-opacity': 1, '--dim': 0, '--headline': 0 } as CSSProperties}>
           <MorphDevice activeIndex={deviceIndex} expanding={isExpanded} />
         </div>
-        <div className={`pointer-events-none absolute inset-0 z-20 flex items-center justify-center transition-opacity duration-500 ${phase === 'full' ? 'opacity-100' : 'opacity-0'}`} aria-hidden={phase !== 'full'}>
+        <div className={`pointer-events-none absolute inset-0 z-20 flex items-center justify-center transition-opacity duration-500 ${phase === 'full' && showEndTitle ? 'opacity-100' : 'opacity-0'}`} aria-hidden={phase !== 'full'}>
           <p className="px-6 text-center text-[clamp(2.5rem,7vw,7rem)] font-semibold tracking-tight text-white drop-shadow-xl">Voir plus grand</p>
         </div>
-        {arrow(() => scrollTo(contentRef.current), isExpanded)}
+        {showEndTitle && arrow(() => scrollTo(contentRef.current), isExpanded)}
       </div>
 
-      <div ref={contentRef} id="presentation" className="relative bg-background">{children}</div>
+      {/* The transparent content overlaps the sticky stage; its gradient gradually
+          covers the moving image instead of cutting it off at the next section. */}
+      <div className="pointer-events-none relative z-20 -mt-[100svh]">
+        <div aria-hidden="true" className="h-svh" />
+        <div ref={contentRef} className="pointer-events-auto relative isolate">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-background/75 via-background/90 to-background" />
+          {children}
+        </div>
+      </div>
+      </div>
     </section>
   )
 }
