@@ -25,7 +25,7 @@ export function StartProjectButton({ size = 'lg', className }: StartProjectButto
         className,
       )}
     >
-      Démarrer un projet
+      Parlons de votre projet
       <ArrowUpRight
         className={cn(
           'transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5',
