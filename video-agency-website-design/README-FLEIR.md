@@ -1,21 +1,7 @@
-# Fleir, évolution du site existant
+# Fleir
 
-## Installation
-1. Sauvegarder votre dépôt actuel.
-2. Copier **tous les fichiers et dossiers** de cette archive à la racine du dépôt.
-3. **Conserver votre dossier `public/` actuel** : il contient les logos, favicons et les vidéos `/videos/boucle-fleir.webm` et `.mp4` absents de l'archive.
-4. `pnpm install` puis `pnpm dev` et tester les quatre pages.
-5. Pour la version statique Cloudflare : `pnpm build` produit `out/`.
+Aperçu isolé. Le fichier .env.production active NEXT_PUBLIC_FLEIR_PREVIEW=1 afin de simuler les demandes sans envoyer de courriel et de désactiver l’indexation. Pour tester en développement, utiliser la même variable dans .env.local.
 
-## À finaliser avant publication
-- Les biographies exactes, le texte complet « Notre histoire » et les portraits n'étaient pas présents dans les fichiers transmis. Des emplacements explicites figurent dans `components/studio-content.tsx`. Remplacer ces emplacements par les textes validés, sans inventer les parcours.
-- Les trois liens vidéo précis et leurs miniatures n'ont pas été transmis. Dans `components/work-gallery.tsx`, renseigner les vrais IDs YouTube dans `works` pour activer le lecteur intégré. Les boutons mènent actuellement aux portfolios généraux.
+Avec pnpm, exécuter install, typecheck puis build. L’export statique se trouve dans out/.
 
-- ceci est le test n°2
-  
-- Vérifier les droits de diffusion et les crédits des œuvres journalistiques et télévisées.
-- La page Contact réutilise exactement `CallbackForm` et l'envoi Web3Forms existants ; tester un envoi réel avant publication.
-- Vérifier l'animation de morphing sur les écrans réels. Le menu ajouté avant la section peut changer son point de départ visuel.
-
-## Éléments conservés
-Animation morphing, vidéo en boucle, palette, Space Grotesk, logos défilants, formulaire et calendrier de rappel, export statique Next.js.
+Avant toute mise en ligne officielle, retirer le réglage de prévisualisation, reconstruire et contrôler les métadonnées ainsi que la réception Web3Forms. Le formulaire transmet une préférence de rappel et ne réserve pas de créneau exclusif.

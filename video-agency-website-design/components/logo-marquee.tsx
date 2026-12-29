@@ -1,18 +1,21 @@
-type Client = { name: string; src?: string; className?: string }
+type Client = { name: string; src?: string; className?: string };
 
 const clients: Client[] = [
-  { name: 'France 2', src: '/logos/france-2.svg', className: 'h-7 md:h-9' },
-  { name: 'TF1', src: '/logos/tf1.svg', className: 'h-9 md:h-12' },
-  { name: 'YouTube', src: '/logos/youtube.svg', className: 'h-7 md:h-9' },
-  { name: 'La 1ère', src: '/logos/la-1ere.svg', className: 'h-10 md:h-14' },
-  { name: 'France 3', src: '/logos/france-3.svg', className: 'h-7 md:h-9' },
-  { name: 'CANAL+', src: '/logos/canal-plus.svg', className: 'h-8 md:h-11' },
-  { name: 'Grand Angle' },
-]
+  { name: "France 2", src: "/logos/france-2.svg", className: "h-7 md:h-9" },
+  { name: "TF1", src: "/logos/tf1.svg", className: "h-9 md:h-12" },
+  { name: "YouTube", src: "/logos/youtube.svg", className: "h-7 md:h-9" },
+  { name: "La 1ère", src: "/logos/la-1ere.svg", className: "h-10 md:h-14" },
+  { name: "France 3", src: "/logos/france-3.svg", className: "h-7 md:h-9" },
+  { name: "CANAL+", src: "/logos/canal-plus.svg", className: "h-8 md:h-11" },
+  { name: "Grand Angle" },
+];
 
 function LogoList({ hidden }: { hidden?: boolean }) {
   return (
-    <ul className="flex shrink-0 items-center pr-6 md:pr-10" aria-hidden={hidden}>
+    <ul
+      className="flex shrink-0 items-center pr-6 md:pr-10"
+      aria-hidden={hidden}
+    >
       {clients.map((client) => (
         <li
           key={client.name}
@@ -22,7 +25,7 @@ function LogoList({ hidden }: { hidden?: boolean }) {
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={client.src}
-              alt={hidden ? '' : client.name}
+              alt={hidden ? "" : client.name}
               className={`w-auto max-w-none ${client.className}`}
               loading="lazy"
               draggable={false}
@@ -35,7 +38,7 @@ function LogoList({ hidden }: { hidden?: boolean }) {
         </li>
       ))}
     </ul>
-  )
+  );
 }
 
 export function LogoMarquee() {
@@ -46,5 +49,5 @@ export function LogoMarquee() {
         <LogoList hidden />
       </div>
     </div>
-  )
+  );
 }
