@@ -2,6 +2,29 @@ import Link from "next/link";
 const services = [
   {
     n: "01",
+    photo: {
+      src: "https://images.pexels.com/photos/34518758/pexels-photo-34518758.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      alt: "Caméra professionnelle au premier plan pendant une interview",
+    },
+    title: "Portraits & interviews",
+    tag: "Faire émerger la parole.",
+    paragraphs: [
+      "Une bonne interview ne se résume pas à poser une caméra devant quelqu'un.",
+      "Notre métier de journaliste nous a appris à préparer les bonnes questions, instaurer la confiance, écouter et faire ressortir l'essentiel.",
+      "Fleir met ces compétences au service de témoignages sincères, de portraits incarnés et de prises de parole qui marquent.",
+    ],
+    items: [
+      "Portraits de collaborateurs et de dirigeants",
+      "Interviews et témoignages clients",
+      "Parcours professionnels et histoires humaines",
+    ],
+  },
+  {
+    n: "02",
+    photo: {
+      src: "https://images.pexels.com/photos/8041225/pexels-photo-8041225.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      alt: "Caméra au premier plan pendant un tournage, scène éclairée en arrière-plan",
+    },
     title: "Films & reportages",
     tag: "Donner du sens à vos histoires.",
     paragraphs: [
@@ -18,22 +41,11 @@ const services = [
     ],
   },
   {
-    n: "02",
-    title: "Portraits & interviews",
-    tag: "Faire émerger la parole.",
-    paragraphs: [
-      "Une bonne interview ne se résume pas à poser une caméra devant quelqu'un.",
-      "Notre métier de journaliste nous a appris à préparer les bonnes questions, instaurer la confiance, écouter et faire ressortir l'essentiel.",
-      "Fleir met ces compétences au service de témoignages sincères, de portraits incarnés et de prises de parole qui marquent.",
-    ],
-    items: [
-      "Portraits de collaborateurs et de dirigeants",
-      "Interviews et témoignages clients",
-      "Parcours professionnels et histoires humaines",
-    ],
-  },
-  {
     n: "03",
+    photo: {
+      src: "https://images.unsplash.com/photo-1558008258-3256797b43f3?auto=format&fit=crop&w=1200&q=80",
+      alt: "Public dans une salle de conférence éclairée en bleu",
+    },
     title: "Événements & conférences",
     tag: "Faire vivre les échanges.",
     paragraphs: [
@@ -51,20 +63,6 @@ const services = [
     ],
   },
 ];
-const servicePhotos = [
-  {
-    src: "https://images.pexels.com/photos/8041225/pexels-photo-8041225.jpeg?auto=compress&cs=tinysrgb&w=1200",
-    alt: "Caméra au premier plan pendant un tournage, scène éclairée en arrière-plan",
-  },
-  {
-    src: "https://images.pexels.com/photos/34518758/pexels-photo-34518758.jpeg?auto=compress&cs=tinysrgb&w=1200",
-    alt: "Caméra professionnelle au premier plan pendant une interview",
-  },
-  {
-    src: "https://images.unsplash.com/photo-1558008258-3256797b43f3?auto=format&fit=crop&w=1200&q=80",
-    alt: "Public dans une salle de conférence éclairée en bleu",
-  },
-] as const;
 const steps = [
   [
     "01",
@@ -103,15 +101,15 @@ export function ServicesContent() {
         </p>
       </header>
       <div className="grid gap-5 lg:grid-cols-3">
-        {services.map((s, index) => (
+        {services.map((s) => (
           <article
             key={s.n}
             className="flex flex-col rounded-2xl border border-foreground/10 bg-white p-7 md:p-9"
           >
             <div className="relative mb-7 aspect-video w-full overflow-hidden rounded-xl bg-foreground/5">
               <img
-                src={servicePhotos[index].src}
-                alt={servicePhotos[index].alt}
+                src={s.photo.src}
+                alt={s.photo.alt}
                 loading="lazy"
                 decoding="async"
                 className="h-full w-full object-cover"

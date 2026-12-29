@@ -20,7 +20,7 @@ export function MorphSection({ children }: { children: ReactNode }) {
     let raf = 0,
       last = "",
       start: number | null = null,
-      finished = false;
+      skipAt: number | null = null;
     // Time controls the sequence. Scrolling past it always gives priority to the copy.
     const draw = (now: number) => {
       raf = 0;
@@ -30,25 +30,34 @@ export function MorphSection({ children }: { children: ReactNode }) {
       const y = -rail.getBoundingClientRect().top;
       if (y < -h * 0.98 && !document.hidden) {
         start = null;
-        finished = false;
+        skipAt = null;
       }
       if (y >= -h * 0.32 && start === null && !document.hidden) start = now;
-      if (reduce.matches || y >= distance - 0.06 * h) finished = true;
-      const p = finished
+      // Freeze the current device and ease it to full screen when the visitor moves on.
+      if (skipAt === null && y >= distance - 0.21 * h) skipAt = now;
+      const elapsed = start === null ? 0 : Math.max(0, (skipAt ?? now) - start);
+      const p = Math.min(1, elapsed / 4200);
+      const skip = reduce.matches
         ? 1
-        : start === null
+        : skipAt === null
           ? 0
-          : Math.min(1, (now - start) / 4200);
-      if (start !== null && p < 1 && !document.hidden && y > -h)
+          : ramp(now - skipAt, 0, 480);
+      if (start !== null && p < 1 && skip < 1 && !document.hidden && y > -h)
         raf = requestAnimationFrame(draw);
       const fade = ramp(y - distance, -0.08 * h, 0.4 * h);
+      const edge = ramp(-y, 0, 0.42 * h);
+      const depth = Math.max(0, Math.min(1, -y / (0.32 * h)));
+      const lift = ramp(y - distance, 1.05 * h, 2.1 * h);
       el.inert = fade > 0.1;
-      const key = [w, h, p, fade].join("/");
+      const key = [w, h, p, skip, fade, edge, depth, lift].join("/");
       if (key === last) return;
       last = key;
       const a = ramp(p, 0.12, 0.31),
-        b = ramp(p, 0.41, 0.61),
-        c = ramp(p, 0.73, 1);
+        b = ramp(p, 0.41, 0.61);
+      const expansion = ramp(p, 0.73, 1);
+      const c = expansion + (1 - expansion) * skip;
+      el.style.setProperty("--edge", String(edge));
+      el.style.setProperty("--edge-depth", String(depth));
       const phone = Math.min(w * 0.57, h * 0.305);
       const laptop = Math.min(w * 0.76, h * 0.8);
       const tv = Math.min(w * 0.89, h * 1.03);
@@ -70,10 +79,15 @@ export function MorphSection({ children }: { children: ReactNode }) {
         el.style.setProperty("--" + name, value + "px");
       el.style.setProperty("--center", 55 - 5 * c + "%");
       el.style.setProperty("--caption", 15 + 35 * c + "%");
-      el.style.setProperty("--notch", String(1 - ramp(a, 0, 0.4)));
+      el.style.setProperty(
+        "--notch",
+        String((1 - ramp(a, 0, 0.4)) * (1 - ramp(c, 0, 0.3))),
+      );
       el.style.setProperty(
         "--deck",
-        String(ramp(a, 0.42, 1) * (1 - ramp(b, 0, 0.64))),
+        String(
+          ramp(a, 0.42, 1) * ((1 - ramp(b, 0, 0.64)) * (1 - ramp(c, 0, 0.3))),
+        ),
       );
       el.style.setProperty(
         "--stand",
@@ -81,14 +95,14 @@ export function MorphSection({ children }: { children: ReactNode }) {
       );
       el.style.setProperty(
         "--shade",
-        String(0.38 * ramp(c, 0.04, 0.46) + 0.27 * fade),
+        String((0.38 * ramp(c, 0.04, 0.46) + 0.27 * fade) * (1 - 0.8 * lift)),
       );
       el.style.setProperty(
         "--title-alpha",
         String((1 - fade) * (1 - ramp(c, 0.02, 0.23) + ramp(c, 0.26, 0.66))),
       );
       el.style.setProperty("--ink", c > 0.24 ? "white" : "var(--foreground)");
-      el.style.setProperty("--progress", String(p));
+      el.style.setProperty("--progress", String(p + (1 - p) * skip));
     };
     const schedule = () => {
       if (!raf) raf = requestAnimationFrame(draw);
