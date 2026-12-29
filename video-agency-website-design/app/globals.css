@@ -135,3 +135,149 @@
     0 2px 18px rgba(0, 0, 0, 0.65),
     0 4px 35px rgba(0, 0, 0, 0.35);
 }
+
+.cinema-track {
+  --about-opacity: 1;
+}
+.cinema-stage {
+  height: 100svh;
+  --ink: var(--foreground);
+}
+.cinema-run {
+  height: 158svh;
+  pointer-events: none;
+}
+.cinema-frame {
+  position: absolute;
+  left: 50%;
+  top: var(--center, 55%);
+  transform: translate(-50%, -50%);
+  width: var(--screen-w, 30svh);
+  height: var(--screen-h, 55svh);
+  border-radius: var(--round, 36px);
+  background: linear-gradient(
+    115deg,
+    #4a4b50,
+    #101012 27%,
+    #282829 75%,
+    #56595d
+  );
+  box-shadow:
+    0 2.8svh 5svh -1.7svh #09121c47,
+    0 1px 3px #0004;
+}
+.cinema-glass {
+  position: absolute;
+  inset: var(--rim, 7px);
+  border-radius: max(0px, calc(var(--round, 36px) - var(--rim, 7px)));
+  overflow: hidden;
+  background: #141414;
+}
+.cinema-shade {
+  position: absolute;
+  inset: 0;
+  background: #03070a;
+  opacity: var(--shade, 0);
+}
+.cinema-lens {
+  position: absolute;
+  left: 50%;
+  top: 2.5%;
+  width: 30%;
+  height: 4%;
+  border-radius: 100px;
+  background: #101012;
+  transform: translateX(-50%) scaleX(var(--notch, 1));
+  opacity: var(--notch, 1);
+}
+.cinema-base,
+.cinema-foot {
+  position: absolute;
+  left: 50%;
+  top: 99.6%;
+  transform-origin: top;
+  background: linear-gradient(
+    90deg,
+    #83868c,
+    #e8e8ec 5%,
+    #b5b7bc 50%,
+    #e8e8ec 95%,
+    #83868c
+  );
+}
+.cinema-base {
+  width: 112%;
+  height: 4%;
+  border-radius: 2px 2px 4% 4%/2px 2px 100% 100%;
+  box-shadow:
+    inset 0 -3px 4px #0003,
+    0 8px 14px #0002;
+  transform: translateX(-50%) scaleY(var(--deck, 0));
+  opacity: var(--deck, 0);
+}
+.cinema-base:after {
+  content: "";
+  position: absolute;
+  left: 42%;
+  width: 16%;
+  height: 40%;
+  background: #0003;
+  border-radius: 0 0 15px 15px;
+}
+.cinema-foot {
+  width: 9%;
+  height: 10%;
+  background: linear-gradient(#57595a, #bdbfc4);
+  transform: translateX(-50%) scaleY(var(--stand, 0));
+  opacity: var(--stand, 0);
+}
+.cinema-foot:after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: -125%;
+  width: 350%;
+  height: 15%;
+  border-radius: 3px;
+  background: #939598;
+  box-shadow: 0 4px 8px #0002;
+}
+.cinema-title,
+.cinema-skip {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--ink);
+  opacity: var(--title-alpha, 1);
+}
+.cinema-title {
+  top: var(--caption, 15%);
+  font-size: var(--type-size, 6vw);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.cinema-skip {
+  top: 94%;
+  cursor: pointer;
+  border-radius: 50%;
+}
+.cinema-skip:hover {
+  background: #8882;
+}
+.cinema-stage[inert] .cinema-skip {
+  visibility: hidden;
+}
+@media (max-height: 520px) {
+  .cinema-skip {
+    left: 92%;
+    top: 82%;
+  }
+}
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .cinema-run {
+    height: 0;
+  }
+}
