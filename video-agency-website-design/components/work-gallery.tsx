@@ -108,7 +108,7 @@ export function WorkGallery() {
                     <span className="absolute inset-0 bg-black/20 transition-colors group-hover:bg-black/35" />
                     <span
                       aria-hidden="true"
-                      className="relative flex size-16 items-center justify-center rounded-full bg-primary text-2xl text-white shadow-xl transition-transform group-hover:scale-110 md:size-20"
+                      className="relative flex size-16 items-center justify-center rounded-full bg-primary text-2xl text-primary-foreground shadow-xl transition-transform group-hover:scale-110 md:size-20"
                     >
                       ▶
                     </span>

@@ -32,7 +32,7 @@ export function Reveal({
     <div
       ref={ref}
       className={`transition-all duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:scale-100 ${
-        visible ? "scale-100 opacity-100" : "scale-[1.08] opacity-0"
+        visible ? "scale-100 opacity-100" : "scale-[0.97] opacity-0"
       } ${className}`}
     >
       {children}

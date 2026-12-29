@@ -193,9 +193,26 @@ function ContactDialog({
   // Bloque le défilement de la page derrière la fenêtre.
   useEffect(() => {
     if (!open) return;
+    const viewport = window.visualViewport;
+    const dialog = dialogRef.current!;
+    const fit = () => {
+      dialog.style.setProperty(
+        "--visible-height",
+        (viewport?.height ?? window.innerHeight) + "px",
+      );
+      dialog.style.setProperty(
+        "--visible-top",
+        (viewport?.offsetTop ?? 0) + "px",
+      );
+    };
+    fit();
+    viewport?.addEventListener("resize", fit);
+    viewport?.addEventListener("scroll", fit);
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
+      viewport?.removeEventListener("resize", fit);
+      viewport?.removeEventListener("scroll", fit);
       document.body.style.overflow = previous;
     };
   }, [open]);
@@ -327,7 +344,7 @@ export function CallbackForm({ onClose }: { onClose?: () => void }) {
   if (status === "sent" && selected && slot !== null) {
     return (
       <div className="flex flex-col items-center gap-5 p-8 text-center md:p-12">
-        <span className="inline-flex size-14 items-center justify-center rounded-full bg-primary text-white">
+        <span className="inline-flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground">
           <Check className="size-7" aria-hidden="true" />
         </span>
         <h2
@@ -356,7 +373,7 @@ export function CallbackForm({ onClose }: { onClose?: () => void }) {
               setEmail("");
             })
           }
-          className="mt-2 rounded-full bg-primary px-8 py-3 text-base font-semibold tracking-tight text-white transition-transform hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40"
+          className="mt-2 rounded-full bg-primary px-8 py-3 text-base font-semibold tracking-tight text-primary-foreground transition-transform hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40"
         >
           {onClose ? "Fermer" : "Nouvelle demande"}
         </button>
@@ -369,7 +386,7 @@ export function CallbackForm({ onClose }: { onClose?: () => void }) {
       inert={status === "sending"}
       onSubmit={onSubmit}
       noValidate
-      className="flex flex-col gap-6 p-6 md:p-8"
+      className="flex flex-col gap-6 p-4 sm:p-6 md:p-8"
     >
       <div className="flex items-start justify-between gap-4">
         <div>
@@ -490,7 +507,7 @@ export function CallbackForm({ onClose }: { onClose?: () => void }) {
         />
       </div>
 
-      <fieldset className="flex flex-col gap-3">
+      <fieldset className="min-w-0 flex flex-col gap-3">
         <legend className="mb-1 text-sm font-medium tracking-tight">
           Quand souhaitez-vous être rappelé ?
         </legend>
@@ -555,7 +572,7 @@ export function CallbackForm({ onClose }: { onClose?: () => void }) {
                   className={cn(
                     "aspect-square rounded-full text-sm font-medium transition-colors",
                     isSelected
-                      ? "bg-primary text-white"
+                      ? "bg-primary text-primary-foreground"
                       : selectable
                         ? "hover:bg-secondary"
                         : "cursor-not-allowed text-muted-foreground/40",
@@ -591,7 +608,7 @@ export function CallbackForm({ onClose }: { onClose?: () => void }) {
                   className={cn(
                     "rounded-full border px-3 py-2.5 text-sm font-medium tracking-tight transition-colors",
                     slot === start
-                      ? "border-primary bg-primary text-white"
+                      ? "border-primary bg-primary text-primary-foreground"
                       : "border-border bg-background hover:border-primary hover:text-primary",
                   )}
                 >
@@ -619,7 +636,7 @@ export function CallbackForm({ onClose }: { onClose?: () => void }) {
       <button
         type="submit"
         disabled={status === "sending"}
-        className="inline-flex items-center justify-center rounded-full bg-primary px-8 py-4 text-lg font-semibold tracking-tight text-white shadow-[0_14px_32px_-16px_var(--primary)] transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40 disabled:opacity-60 disabled:hover:scale-100"
+        className="inline-flex items-center justify-center rounded-full bg-primary px-8 py-4 text-lg font-semibold tracking-tight text-primary-foreground shadow-[0_14px_32px_-16px_var(--primary)] transition-transform hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/40 disabled:opacity-60 disabled:hover:scale-100"
       >
         {status === "sending" ? "Envoi…" : "Être rappelé"}
       </button>

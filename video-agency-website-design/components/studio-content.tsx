@@ -55,7 +55,7 @@ export function StudioContent() {
                   href={person.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-7 inline-flex max-w-full rounded-full bg-primary px-7 py-3 font-semibold text-white"
+                  className="mt-7 inline-flex max-w-full rounded-full bg-primary px-7 py-3 font-semibold text-primary-foreground"
                 >
                   ▶ Voir ses réalisations
                 </a>
@@ -65,7 +65,7 @@ export function StudioContent() {
         </div>
       </section>
       <section className="mb-24 overflow-hidden rounded-2xl bg-[#17191b] p-10 text-white md:p-20">
-        <p className="text-sm uppercase tracking-[.25em] text-[#5dd18d]">
+        <p className="text-sm uppercase tracking-[.25em] text-primary">
           Notre histoire
         </p>
         <div className="mt-7 max-w-3xl space-y-5 text-base leading-8 text-white/80 md:text-lg">

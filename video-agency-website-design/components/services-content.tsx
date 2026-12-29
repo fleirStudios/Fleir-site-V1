@@ -159,7 +159,7 @@ export function ServicesContent() {
             ["1:1", "Publications sociales"],
           ].map(([ratio, label]) => (
             <div key={ratio} className="rounded-xl border border-white/20 p-5">
-              <strong className="text-3xl text-[#5dd18d]">{ratio}</strong>
+              <strong className="text-3xl text-primary">{ratio}</strong>
               <p className="mt-2 text-sm text-white/70">{label}</p>
             </div>
           ))}
@@ -184,7 +184,7 @@ export function ServicesContent() {
       <div className="mt-24 text-center">
         <Link
           href="/contact"
-          className="inline-flex rounded-full bg-primary px-8 py-4 font-semibold text-white"
+          className="inline-flex rounded-full bg-primary px-8 py-4 font-semibold text-primary-foreground"
         >
           Vous avez une histoire à raconter ? Parlons-en. ↗
         </Link>

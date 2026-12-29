@@ -5,20 +5,27 @@ export function LoopVideo() {
   useEffect(() => {
     const video = ref.current!;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
     let visible = false;
     function update() {
       if (!visible || document.hidden || reduced.matches) video.pause();
-      else video.play().catch(() => {});
+      else if (video.paused) video.play().catch(() => {});
     }
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       update();
     });
     observer.observe(video);
+    window.addEventListener("pageshow", update);
+    window.addEventListener("touchend", update, { passive: true });
     document.addEventListener("visibilitychange", update);
     reduced.addEventListener("change", update);
     return () => {
       observer.disconnect();
+      window.removeEventListener("pageshow", update);
+      window.removeEventListener("touchend", update);
       document.removeEventListener("visibilitychange", update);
       reduced.removeEventListener("change", update);
     };

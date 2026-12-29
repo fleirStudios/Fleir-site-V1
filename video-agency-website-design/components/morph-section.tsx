@@ -18,24 +18,37 @@ export function MorphSection({ children }: { children: ReactNode }) {
       copy = content.current!;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
     let raf = 0,
-      last = "";
-    const draw = () => {
+      last = "",
+      start: number | null = null,
+      finished = false;
+    // Time controls the sequence. Scrolling past it always gives priority to the copy.
+    const draw = (now: number) => {
       raf = 0;
       const w = el.clientWidth,
         h = el.clientHeight;
       const distance = copy.offsetTop - h;
       const y = -rail.getBoundingClientRect().top;
-      const p = reduce.matches
+      if (y < -h * 0.98 && !document.hidden) {
+        start = null;
+        finished = false;
+      }
+      if (y >= -h * 0.32 && start === null && !document.hidden) start = now;
+      if (reduce.matches || y >= distance - 0.06 * h) finished = true;
+      const p = finished
         ? 1
-        : Math.min(1, Math.max(0, y / Math.max(distance, 1)));
+        : start === null
+          ? 0
+          : Math.min(1, (now - start) / 4200);
+      if (start !== null && p < 1 && !document.hidden && y > -h)
+        raf = requestAnimationFrame(draw);
       const fade = ramp(y - distance, -0.08 * h, 0.4 * h);
       el.inert = fade > 0.1;
       const key = [w, h, p, fade].join("/");
       if (key === last) return;
       last = key;
-      const a = ramp(p, 0.04, 0.32),
-        b = ramp(p, 0.35, 0.64),
-        c = ramp(p, 0.68, 1);
+      const a = ramp(p, 0.12, 0.31),
+        b = ramp(p, 0.41, 0.61),
+        c = ramp(p, 0.73, 1);
       const phone = Math.min(w * 0.57, h * 0.305);
       const laptop = Math.min(w * 0.76, h * 0.8);
       const tv = Math.min(w * 0.89, h * 1.03);
@@ -85,9 +98,11 @@ export function MorphSection({ children }: { children: ReactNode }) {
     observer.observe(rail);
     window.addEventListener("scroll", schedule, { passive: true });
     reduce.addEventListener("change", schedule);
-    draw();
+    document.addEventListener("visibilitychange", schedule);
+    schedule();
     return () => {
       observer.disconnect();
+      document.removeEventListener("visibilitychange", schedule);
       window.removeEventListener("scroll", schedule);
       reduce.removeEventListener("change", schedule);
       cancelAnimationFrame(raf);
@@ -95,11 +110,11 @@ export function MorphSection({ children }: { children: ReactNode }) {
   }, []);
   return (
     <section className="relative" aria-label="Fleir et nos formats">
-      <div className="relative flex h-[calc(100svh-76px)] min-h-[460px] items-center overflow-hidden bg-background px-6 md:px-12 lg:px-20">
-        <div className="w-full -translate-y-[9svh] md:translate-y-0">
+      <div className="intro relative flex items-center bg-background px-6 md:px-12 lg:px-20">
+        <div className="w-full min-w-0">
           <Hero />
         </div>
-        <p className="pointer-events-none absolute right-6 top-16 text-sm font-medium tracking-tight text-muted-foreground md:right-12 md:top-8">
+        <p className="pointer-events-none absolute right-6 top-12 text-sm font-medium tracking-tight text-muted-foreground md:right-12 md:top-8">
           Paris · Bordeaux
         </p>
         <p className="pointer-events-none absolute left-1/2 top-5 -translate-x-1/2 whitespace-nowrap text-sm font-medium tracking-tight text-muted-foreground md:top-8">
@@ -133,7 +148,7 @@ export function MorphSection({ children }: { children: ReactNode }) {
         >
           <MorphDevice />
           <h2 className="cinema-title">
-            Être visible, partout<span className="text-[#2A9D62]">.</span>
+            Être visible, partout<span className="text-primary">.</span>
           </h2>
           <button
             className="cinema-skip"
@@ -160,7 +175,7 @@ export function MorphSection({ children }: { children: ReactNode }) {
                 pathLength="1"
                 strokeDasharray="1"
                 strokeDashoffset="calc(1 - var(--progress,0))"
-                stroke="#2A9D62"
+                stroke="var(--primary)"
                 strokeWidth="2"
                 transform="rotate(-90 24 24)"
               />
