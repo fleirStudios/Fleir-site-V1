@@ -62,7 +62,7 @@ export function MorphSection({ children }: { children: ReactNode }) {
       const laptop = Math.min(w * 0.76, h * 0.8);
       const tv = Math.min(w * 0.89, h * 1.03);
       const mix = (x: number, l: number, t: number, end: number) =>
-        x + (l - x) * a + (t - l) * b + (end - t) * c;
+        (x + (l - x) * a + (t - l) * b) * (1 - c) + end * c;
       const vars: Record<string, number> = {
         "screen-w": mix(phone, laptop, tv, w),
         "screen-h": mix(phone * 1.84, laptop * 0.59, (tv * 9) / 16, h),
