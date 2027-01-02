@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ArrowUp } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -13,6 +14,7 @@ const items = [
 
 export function SiteNav() {
   const path = usePathname();
+  const [showTop, setShowTop] = useState(false);
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
@@ -21,6 +23,7 @@ export function SiteNav() {
     const update = () => {
       frame = 0;
       const current = window.scrollY;
+      setShowTop(current > window.innerHeight);
       const delta = current - previous;
       // Always show the menu at the top. Reveal it on any deliberate upward scroll.
       if (current < 64) setVisible(true);
@@ -31,6 +34,7 @@ export function SiteNav() {
     const onScroll = () => {
       if (!frame) frame = window.requestAnimationFrame(update);
     };
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
@@ -59,6 +63,24 @@ export function SiteNav() {
           ))}
         </div>
       </nav>
+      {showTop && (
+        <button
+          type="button"
+          aria-label="Retour en haut de page"
+          className="back-top fixed z-40 grid size-11 place-items-center rounded-full bg-white text-foreground shadow-lg ring-1 ring-black/10 hover:text-primary"
+          onClick={() => {
+            window.scrollTo({
+              top: 0,
+              behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+                .matches
+                ? "instant"
+                : "smooth",
+            });
+          }}
+        >
+          <ArrowUp size={20} aria-hidden="true" />
+        </button>
+      )}
     </>
   );
 }

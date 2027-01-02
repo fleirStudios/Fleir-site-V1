@@ -1,3 +1,4 @@
+import { SiteFooter } from "@/components/site-footer";
 import { FlairWord } from "@/components/flair-word";
 import { LogoMarquee } from "@/components/logo-marquee";
 import { Reveal } from "@/components/reveal";
@@ -41,7 +42,7 @@ export function Contact() {
     <section
       id="contact"
       aria-label="À propos et contact"
-      className="fleir-home-content pointer-events-auto relative isolate flex flex-col items-center gap-20 pb-16 text-center md:gap-28"
+      className="fleir-home-content pointer-events-auto relative isolate flex flex-col items-center gap-20 text-center md:gap-28"
     >
       <span id="presentation" className="absolute top-0" aria-hidden="true" />
       <p
@@ -66,12 +67,12 @@ export function Contact() {
       </a>
       <WorkGallery />
 
-      <Reveal className="flex w-full flex-col items-center gap-8">
+      <div className="flex w-full flex-col items-center gap-8">
         <h2 className="text-xl font-medium tracking-tight text-foreground/80 md:text-2xl">
           Nos expériences
         </h2>
         <LogoMarquee />
-      </Reveal>
+      </div>
 
       <Reveal className="flex flex-col items-center gap-10 px-6">
         <StartProjectButton size="lg" />
@@ -90,6 +91,7 @@ export function Contact() {
           Paris · Bordeaux
         </p>
       </Reveal>
+      <SiteFooter />
     </section>
   );
 }

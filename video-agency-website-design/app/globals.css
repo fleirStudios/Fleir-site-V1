@@ -74,7 +74,7 @@
 
 @keyframes marquee {
   to {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
@@ -141,7 +141,7 @@
 }
 .cinema-stage {
   height: 100vh;
-  height: 100svh;
+  height: 100dvh;
   --ink: var(--foreground);
 }
 .cinema-stage::after {
@@ -409,7 +409,6 @@ main :is(h1, h2, h3) {
   .intro button.bg-primary,
   .fleir-home-content button.bg-primary {
     max-width: 100%;
-    font-size: clamp(0.9rem, 4vw, 1.1rem);
     padding: 1rem 1.25rem;
   }
   .intro h1 + p {
@@ -454,7 +453,6 @@ main :is(h1, h2, h3) {
     top: 50%;
     right: 5%;
     translate: 0 -50%;
-    font-size: 14px;
     padding: 0.8rem 1rem;
   }
   .intro .fleir-scroll-cue {
@@ -462,5 +460,63 @@ main :is(h1, h2, h3) {
   }
   .cinema-skip {
     top: 80%;
+  }
+}
+
+.fleir-home-content footer {
+  width: 100%;
+  border: none;
+  color: var(--foreground);
+}
+footer {
+  padding-right: calc(4.5rem + env(safe-area-inset-right, 0px));
+}
+.back-top {
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  right: calc(1rem + env(safe-area-inset-right, 0px));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .project-button {
+    transition: transform 200ms ease;
+  }
+  .project-button:active {
+    transform: scale(0.98);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .project-button:hover:not(:active) {
+      transform: translateY(-2px);
+    }
+    .project-button:hover svg {
+      animation: project-arrow 390ms ease-in-out;
+    }
+  }
+}
+@keyframes project-arrow {
+  45% {
+    transform: translate(110%, -110%);
+    opacity: 0;
+  }
+  46% {
+    transform: translate(-110%, 110%);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+}
+.intro .project-button {
+  font-size: 19px;
+}
+@media (max-width: 767px) {
+  .fleir-home-content .project-button {
+    font-size: 19px;
+  }
+}
+@media (max-width: 359px) {
+  .intro button.project-button,
+  .fleir-home-content button.project-button {
+    padding-inline: 12px;
   }
 }
