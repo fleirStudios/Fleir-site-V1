@@ -314,7 +314,36 @@ html {
 .intro {
   min-height: calc(100vh - 77px);
   min-height: calc(100svh - 77px);
-  padding-block: 6rem 5.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(4.75rem, auto) 1fr;
+  padding-block: 1.25rem 5.5rem;
+}
+.intro-meta {
+  align-self: start;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.25rem clamp(1rem, 6vw, 3rem);
+  text-align: center;
+}
+.intro-meta p {
+  text-wrap: balance;
+}
+@media (min-width: 768px) {
+  .intro-meta {
+    margin-top: 0.75rem;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    column-gap: 1rem;
+  }
+  .intro-meta p:first-child {
+    grid-column: 2;
+  }
+  .intro-meta p:last-child {
+    justify-self: end;
+  }
 }
 .intro h1 {
   font-size: min(28vw, 33svh, 22rem);
@@ -424,19 +453,15 @@ main :is(h1, h2, h3) {
     height: 49px;
   }
   .intro {
-    padding-block: 3rem 3.25rem;
+    grid-template-rows: minmax(2.25rem, auto) 1fr;
+    padding-block: 0.75rem 3.25rem;
     min-height: calc(100svh - 49px);
   }
-  .intro > p {
-    top: 12px;
+  .intro-meta {
+    display: flex;
+    margin-top: 0;
+    justify-content: space-between;
     font-size: 12px;
-  }
-  .intro > p:first-of-type {
-    right: 5%;
-  }
-  .intro > p:last-of-type {
-    left: 5%;
-    translate: 0;
   }
   .intro h1 {
     font-size: min(19vw, 30svh);
