@@ -125,15 +125,13 @@ export function MorphSection({ children }: { children: ReactNode }) {
   return (
     <section className="relative" aria-label="Fleir et nos formats">
       <div className="intro relative flex items-center bg-background px-6 md:px-12 lg:px-20">
+        <div className="intro-meta text-sm font-medium tracking-tight text-muted-foreground">
+          <p>Production audiovisuelle</p>
+          <p>Paris · Bordeaux</p>
+        </div>
         <div className="w-full min-w-0">
           <Hero />
         </div>
-        <p className="pointer-events-none absolute right-6 top-12 text-sm font-medium tracking-tight text-muted-foreground md:right-12 md:top-8">
-          Paris · Bordeaux
-        </p>
-        <p className="pointer-events-none absolute left-1/2 top-5 -translate-x-1/2 whitespace-nowrap text-sm font-medium tracking-tight text-muted-foreground md:top-8">
-          Production audiovisuelle
-        </p>
         <button
           type="button"
           onClick={toStage}
