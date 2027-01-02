@@ -1,6 +1,6 @@
-@import 'tailwindcss';
-@import 'tw-animate-css';
-@import 'shadcn/tailwind.css';
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -41,7 +41,7 @@
   --popover: #ffffff;
   --popover-foreground: #1d1d1f;
   --primary: #2a9d62;
-  --primary-foreground: #0b2617;
+  --primary-foreground: #101010;
   --secondary: #e8e8ed;
   --secondary-foreground: #1d1d1f;
   --muted: #e8e8ed;
@@ -52,14 +52,8 @@
   --destructive: #d70015;
   --border: #d2d2d7;
   --input: #d2d2d7;
-  --ring: #2a9d62;
+  --ring: var(--primary);
   --radius: 0.75rem;
-}
-
-@media (max-width: 500px) {
-  .morph-expand-surface {
-    --zoom-factor: 2.5;
-  }
 }
 
 @layer base {
@@ -80,13 +74,17 @@
 
 @keyframes marquee {
   to {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
 .about-copy {
   --about-mix: calc(var(--about-video, 0) * 100%);
-  color: color-mix(in oklab, rgb(255 255 255 / 0.78) var(--about-mix), rgb(110 110 115 / 0.94));
+  color: color-mix(
+    in oklab,
+    rgb(255 255 255 / 0.78) var(--about-mix),
+    rgb(110 110 115 / 0.94)
+  );
   text-shadow: 0 2px 28px rgb(0 0 0 / calc(var(--about-video, 0) * 0.35));
 }
 
@@ -115,30 +113,410 @@
 /* Accueil : transition progressive de la vidéo de fond vers les réalisations et la conclusion.
    Le panneau vidéo reste dans MorphSection : aucun arrêt ou remplacement brutal. */
 .fleir-home-content::before {
-  content: '';
+  content: "";
   position: absolute;
   z-index: -1;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(to bottom,
+  background: linear-gradient(
+    to bottom,
     transparent 0%,
     color-mix(in srgb, var(--background) 18%, transparent) 12%,
-    color-mix(in srgb, var(--background) 65%, transparent) 33%,
-    color-mix(in srgb, var(--background) 90%, transparent) 69%,
-    var(--background) 100%);
+    color-mix(in srgb, var(--background) 46%, transparent) 33%,
+    color-mix(in srgb, var(--background) 64%, transparent) 69%,
+    color-mix(in srgb, var(--background) 68%, transparent) 100%
+  );
 }
-.fleir-scroll-arrow { animation: fleir-arrow-float 2.4s ease-in-out infinite; }
-@keyframes fleir-arrow-float {
-  0%,100% { transform: translate(-50%, -4px); opacity: .55; }
-  50% { transform: translate(-50%, 4px); opacity: 1; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .fleir-scroll-arrow { animation: none; }
-}
-
 /* Fleir: introductory copy remains white over the moving background. */
 .fleir-home-content .about-copy,
 .fleir-home-content .about-copy .about-strong {
   color: #fff !important;
-  text-shadow: 0 2px 18px rgba(0, 0, 0, .65), 0 4px 35px rgba(0, 0, 0, .35);
+  text-shadow:
+    0 2px 18px rgba(0, 0, 0, 0.65),
+    0 4px 35px rgba(0, 0, 0, 0.35);
+}
+
+.cinema-track {
+  --about-opacity: 1;
+}
+.cinema-stage {
+  height: 100vh;
+  height: 100dvh;
+  --ink: var(--foreground);
+}
+.cinema-stage::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    var(--background) 0%,
+    color-mix(in srgb, var(--background) 72%, transparent) 16%,
+    transparent 58%
+  );
+  transform-origin: top;
+  transform: scaleY(var(--edge-depth, 0));
+}
+.cinema-frame {
+  opacity: calc(1 - var(--edge, 0) * 0.4);
+}
+.cinema-track .cinema-title,
+.cinema-track .cinema-skip {
+  opacity: calc(var(--title-alpha, 1) * (1 - var(--edge, 0)));
+}
+.cinema-run {
+  height: 26svh;
+  pointer-events: none;
+}
+.cinema-frame {
+  position: absolute;
+  left: 50%;
+  top: var(--center, 55%);
+  transform: translate(-50%, -50%);
+  width: var(--screen-w, 30svh);
+  height: var(--screen-h, 55svh);
+  border-radius: var(--round, 36px);
+  background: linear-gradient(
+    115deg,
+    #4a4b50,
+    #101012 27%,
+    #282829 75%,
+    #56595d
+  );
+  box-shadow:
+    0 2.8svh 5svh -1.7svh #09121c47,
+    0 1px 3px #0004;
+}
+.cinema-glass {
+  position: absolute;
+  inset: var(--rim, 7px);
+  border-radius: max(0px, calc(var(--round, 36px) - var(--rim, 7px)));
+  overflow: hidden;
+  background: #141414;
+}
+.cinema-shade {
+  position: absolute;
+  inset: 0;
+  background: #03070a;
+  opacity: var(--shade, 0);
+}
+.cinema-lens {
+  position: absolute;
+  left: 50%;
+  top: 2.5%;
+  width: 30%;
+  height: 4%;
+  border-radius: 100px;
+  background: #101012;
+  transform: translateX(-50%) scaleX(var(--notch, 1));
+  opacity: var(--notch, 1);
+}
+.cinema-base,
+.cinema-foot {
+  position: absolute;
+  left: 50%;
+  top: 99.6%;
+  transform-origin: top;
+  background: linear-gradient(
+    90deg,
+    #83868c,
+    #e8e8ec 5%,
+    #b5b7bc 50%,
+    #e8e8ec 95%,
+    #83868c
+  );
+}
+.cinema-base {
+  width: 112%;
+  height: 4%;
+  border-radius: 2px 2px 4% 4%/2px 2px 100% 100%;
+  box-shadow:
+    inset 0 -3px 4px #0003,
+    0 8px 14px #0002;
+  transform: translateX(-50%) scaleY(var(--deck, 0));
+  opacity: var(--deck, 0);
+}
+.cinema-base:after {
+  content: "";
+  position: absolute;
+  left: 42%;
+  width: 16%;
+  height: 40%;
+  background: #0003;
+  border-radius: 0 0 15px 15px;
+}
+.cinema-foot {
+  width: 9%;
+  height: 10%;
+  background: linear-gradient(#57595a, #bdbfc4);
+  transform: translateX(-50%) scaleY(var(--stand, 0));
+  opacity: var(--stand, 0);
+}
+.cinema-foot:after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: -125%;
+  width: 350%;
+  height: 15%;
+  border-radius: 3px;
+  background: #939598;
+  box-shadow: 0 4px 8px #0002;
+}
+.cinema-title,
+.cinema-skip {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--ink);
+  opacity: var(--title-alpha, 1);
+}
+.cinema-title {
+  top: var(--caption, 15%);
+  font-size: var(--type-size, 6vw);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.cinema-skip {
+  top: 94%;
+  cursor: pointer;
+  border-radius: 50%;
+}
+.cinema-skip:hover {
+  background: #8882;
+}
+.cinema-stage[inert] .cinema-skip {
+  visibility: hidden;
+}
+@media (max-height: 520px) {
+  .cinema-skip {
+    left: 92%;
+    top: 82%;
+  }
+}
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .cinema-run {
+    height: 0;
+  }
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+.nav-space {
+  height: 77px;
+}
+.intro {
+  min-height: calc(100vh - 77px);
+  min-height: calc(100svh - 77px);
+  padding-block: 6rem 5.5rem;
+}
+.intro h1 {
+  font-size: min(28vw, 33svh, 22rem);
+}
+.intro h1 + p {
+  font-size: clamp(1.25rem, 5.6vw, 2.25rem);
+}
+.cinema-glass {
+  isolation: isolate;
+  transform: translateZ(0);
+  -webkit-mask-image: linear-gradient(white, white);
+}
+.cinema-skip {
+  top: min(93%, calc(100% - 32px - env(safe-area-inset-bottom, 0px)));
+}
+dialog[open] {
+  max-height: calc(var(--visible-height, 100vh) - 24px);
+  top: calc(var(--visible-top, 0px) + 12px);
+  bottom: auto;
+  margin-block: 0;
+  -webkit-overflow-scrolling: touch;
+}
+dialog form,
+form input,
+form textarea,
+fieldset,
+article {
+  min-width: 0;
+}
+form input,
+form textarea {
+  font-size: max(16px, 1rem);
+}
+main :is(h1, h2, h3, p, li, a) {
+  overflow-wrap: anywhere;
+}
+main :is(h1, h2, h3) {
+  text-wrap: balance;
+}
+@media (min-width: 640px) {
+  .nav-space {
+    height: 73px;
+  }
+  .intro {
+    min-height: calc(100svh - 73px);
+  }
+}
+@media (max-width: 639px) {
+  .nav-links {
+    flex-wrap: nowrap;
+    gap: 0;
+    justify-content: space-evenly;
+    padding-inline: 4px;
+  }
+  .nav-links a {
+    white-space: nowrap;
+    font-size: clamp(12px, 3.55vw, 15px);
+    padding-inline: 1vw;
+  }
+  main header h1 {
+    font-size: clamp(2rem, 10vw, 3rem);
+  }
+  main article h2,
+  main section.rounded-2xl h2 {
+    font-size: clamp(1.45rem, 6.6vw, 1.875rem);
+  }
+  main article {
+    padding: 1rem;
+  }
+  main section.rounded-2xl {
+    padding: 1.25rem;
+  }
+  .fleir-home-content {
+    gap: 3rem;
+  }
+  .fleir-home-content > p {
+    font-size: clamp(1.25rem, 5.7vw, 1.6rem) !important;
+  }
+  #realisations {
+    padding-inline: 1rem;
+    padding-block: 2rem;
+  }
+  #realisations h2 {
+    font-size: clamp(1.6rem, 7.2vw, 2.25rem);
+  }
+  #realisations article {
+    padding: 0;
+  }
+  #realisations article > div + div {
+    padding: 1rem;
+  }
+  .intro button.bg-primary,
+  .fleir-home-content button.bg-primary {
+    max-width: 100%;
+    padding: 1rem 1.25rem;
+  }
+  .intro h1 + p {
+    margin-top: 1.25rem;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .nav-links {
+    min-height: 48px;
+    padding-block: 2px;
+  }
+  .nav-space {
+    height: 49px;
+  }
+  .intro {
+    padding-block: 3rem 3.25rem;
+    min-height: calc(100svh - 49px);
+  }
+  .intro > p {
+    top: 12px;
+    font-size: 12px;
+  }
+  .intro > p:first-of-type {
+    right: 5%;
+  }
+  .intro > p:last-of-type {
+    left: 5%;
+    translate: 0;
+  }
+  .intro h1 {
+    font-size: min(19vw, 30svh);
+  }
+  .intro h1 + p {
+    font-size: clamp(1rem, 3.1vw, 1.45rem);
+    margin-top: 1rem;
+  }
+  .intro h1 + p + div {
+    margin: 0;
+  }
+  .intro button.bg-primary {
+    position: absolute;
+    top: 50%;
+    right: 5%;
+    translate: 0 -50%;
+    padding: 0.8rem 1rem;
+  }
+  .intro .fleir-scroll-cue {
+    bottom: 4px;
+  }
+  .cinema-skip {
+    top: 80%;
+  }
+}
+
+.fleir-home-content footer {
+  width: 100%;
+  border: none;
+  color: var(--foreground);
+}
+footer {
+  padding-right: calc(4.5rem + env(safe-area-inset-right, 0px));
+}
+.back-top {
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  right: calc(1rem + env(safe-area-inset-right, 0px));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .project-button {
+    transition: transform 200ms ease;
+  }
+  .project-button:active {
+    transform: scale(0.98);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .project-button:hover:not(:active) {
+      transform: translateY(-2px);
+    }
+    .project-button:hover svg {
+      animation: project-arrow 390ms ease-in-out;
+    }
+  }
+}
+@keyframes project-arrow {
+  45% {
+    transform: translate(110%, -110%);
+    opacity: 0;
+  }
+  46% {
+    transform: translate(-110%, 110%);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+}
+.intro .project-button {
+  font-size: 19px;
+}
+@media (max-width: 767px) {
+  .fleir-home-content .project-button {
+    font-size: 19px;
+  }
+}
+@media (max-width: 359px) {
+  .intro button.project-button,
+  .fleir-home-content button.project-button {
+    padding-inline: 12px;
+  }
 }

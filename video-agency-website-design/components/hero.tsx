@@ -1,5 +1,5 @@
-import { BrandName } from '@/components/brand-name'
-import { StartProjectButton } from '@/components/start-project-button'
+import { BrandName } from "@/components/brand-name";
+import { StartProjectButton } from "@/components/start-project-button";
 
 export function Hero() {
   return (
@@ -11,12 +11,12 @@ export function Hero() {
         Raconter votre <span className="text-foreground">histoire.</span>
       </p>
       {/* Le conteneur du hero ignore les clics : on les réactive sur le bouton seulement. */}
-      <div className="mt-6 flex justify-center md:mt-8">
+      <div className="mt-6 flex justify-start md:mt-8">
         <StartProjectButton
           size="sm"
-          className="pointer-events-auto max-w-full px-7 py-4 text-base shadow-lg sm:px-9 sm:text-lg md:px-6 md:py-3 md:text-base md:absolute md:top-1/2 md:right-[12%] md:-translate-y-1/2 lg:right-[14%]"
+          className="pointer-events-auto max-w-full px-7 py-4 text-base shadow-lg sm:px-9 sm:text-lg md:px-6 md:py-3 md:text-base lg:absolute lg:top-1/2 lg:right-[6%] lg:-translate-y-1/2"
         />
       </div>
     </div>
-  )
+  );
 }
